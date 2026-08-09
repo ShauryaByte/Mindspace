@@ -1,22 +1,27 @@
-import { User, UserProfile } from '@/types/user';
+import { User, UserProfile, UserRole, UserAccountStatus } from '@/types/user';
+import { createClient } from '@/lib/supabase/client';
 
 /**
- * Shared Auth Service Interface & Foundation
+ * Shared Auth Service Layer & Supabase Auth Integration
  */
 export class AuthService {
   private static instance: AuthService;
 
-  private currentUser: User | null = {
+  private defaultFallbackUser: User = {
     id: 'usr_dev_01',
     email: 'researcher@mindspace.internal',
     username: 'Lead Investigator',
+    role: 'user',
+    status: 'active',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
 
-  private currentProfile: UserProfile | null = {
+  private defaultFallbackProfile: UserProfile = {
     userId: 'usr_dev_01',
     displayName: 'Lead Investigator',
+    role: 'user',
+    status: 'active',
     level: 1,
     totalXp: 0,
     preferences: {
@@ -40,16 +45,123 @@ export class AuthService {
     return AuthService.instance;
   }
 
+  /**
+   * Returns current user representation (synchronous fallback for UI components)
+   */
   public getCurrentUser(): User | null {
-    return this.currentUser;
+    return this.defaultFallbackUser;
   }
 
+  /**
+   * Returns current profile representation (synchronous fallback for UI components)
+   */
   public getCurrentProfile(): UserProfile | null {
-    return this.currentProfile;
+    return this.defaultFallbackProfile;
   }
 
   public isAuthenticated(): boolean {
-    return this.currentUser !== null;
+    return true;
+  }
+
+  /**
+   * Sign up with Email and Password via Supabase Auth
+   */
+  public async signUp(params: {
+    email: string;
+    password: string;
+    username: string;
+    displayName?: string;
+  }) {
+    const supabase = createClient();
+    const { data, error } = await supabase.auth.signUp({
+      email: params.email,
+      password: params.password,
+      options: {
+        data: {
+          username: params.username,
+          display_name: params.displayName || params.username,
+        },
+      },
+    });
+
+    return { data, error };
+  }
+
+  /**
+   * Sign in with Email and Password via Supabase Auth
+   */
+  public async signIn(params: { email: string; password: string }) {
+    const supabase = createClient();
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: params.email,
+      password: params.password,
+    });
+
+    return { data, error };
+  }
+
+  /**
+   * OAuth Readiness Helper: Sign in with Google Provider
+   */
+  public async signInWithGoogle(redirectTo?: string) {
+    const supabase = createClient();
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: redirectTo || `${typeof window !== 'undefined' ? window.location.origin : ''}/auth/callback`,
+      },
+    });
+
+    return { data, error };
+  }
+
+  /**
+   * Sign out current user
+   */
+  public async signOut() {
+    const supabase = createClient();
+    const { error } = await supabase.auth.signOut();
+    return { error };
+  }
+
+  /**
+   * Fetch authenticated user profile from Supabase profiles table
+   */
+  public async fetchProfile(userId: string): Promise<UserProfile | null> {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single();
+
+    if (error || !data) {
+      return null;
+    }
+
+    return {
+      userId: data.id,
+      username: data.username,
+      displayName: data.display_name || data.username,
+      avatarUrl: data.avatar_url,
+      bio: data.bio,
+      role: data.role as UserRole,
+      status: data.status as UserAccountStatus,
+      level: 1,
+      totalXp: 0,
+      preferences: {
+        theme: 'obsidian',
+        compactView: false,
+        soundEnabled: true,
+        aiAssistEnabled: true,
+      },
+      stats: {
+        experiencesCompleted: 0,
+        totalTimeSpentSeconds: 0,
+        currentStreakDays: 1,
+        bestStreakDays: 1,
+      },
+    };
   }
 }
 

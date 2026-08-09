@@ -8,7 +8,17 @@ import { Badge } from '@/components/shared/Badge';
 import { Moon, Cpu, CheckCircle2 } from 'lucide-react';
 import styles from './page.module.css';
 
-type ThemeId = 'obsidian' | 'cyberpunk' | 'monokai';
+type ThemeId =
+  | 'obsidian'
+  | 'cyberpunk'
+  | 'nebula'
+  | 'aurora'
+  | 'solaris'
+  | 'neon-noir'
+  | 'arctic'
+  | 'monokai'
+  | 'terminal'
+  | 'quantum';
 
 const THEME_STORAGE_KEY = 'the-lab-theme';
 const THEME_CHANGE_EVENT = 'the-lab-theme-change';
@@ -40,6 +50,56 @@ const themes: {
     ariaLabel: 'Use Cyberpunk Dark theme',
   },
   {
+    id: 'nebula',
+    name: 'Nebula Space',
+    swatches: [
+      styles.swatchNebulaPrimary,
+      styles.swatchNebulaAccent,
+      styles.swatchNebulaSecond,
+    ],
+    ariaLabel: 'Use Nebula Space theme',
+  },
+  {
+    id: 'aurora',
+    name: 'Aurora Teal',
+    swatches: [
+      styles.swatchAuroraPrimary,
+      styles.swatchAuroraAccent,
+      styles.swatchAuroraSecond,
+    ],
+    ariaLabel: 'Use Aurora Teal theme',
+  },
+  {
+    id: 'solaris',
+    name: 'Solar Flare',
+    swatches: [
+      styles.swatchSolarisPrimary,
+      styles.swatchSolarisAccent,
+      styles.swatchSolarisSecond,
+    ],
+    ariaLabel: 'Use Solar Flare theme',
+  },
+  {
+    id: 'neon-noir',
+    name: 'Neon Noir',
+    swatches: [
+      styles.swatchNeonPrimary,
+      styles.swatchNeonAccent,
+      styles.swatchNeonSecond,
+    ],
+    ariaLabel: 'Use Neon Noir theme',
+  },
+  {
+    id: 'arctic',
+    name: 'Arctic Ice',
+    swatches: [
+      styles.swatchArcticPrimary,
+      styles.swatchArcticAccent,
+      styles.swatchArcticSecond,
+    ],
+    ariaLabel: 'Use Arctic Ice theme',
+  },
+  {
     id: 'monokai',
     name: 'Minimal Monokai',
     swatches: [
@@ -49,10 +109,43 @@ const themes: {
     ],
     ariaLabel: 'Use Minimal Monokai theme',
   },
+  {
+    id: 'terminal',
+    name: 'Matrix Terminal',
+    swatches: [
+      styles.swatchTerminalPrimary,
+      styles.swatchTerminalAccent,
+      styles.swatchTerminalSecond,
+    ],
+    ariaLabel: 'Use Matrix Terminal theme',
+  },
+  {
+    id: 'quantum',
+    name: 'Quantum Indigo',
+    swatches: [
+      styles.swatchQuantumPrimary,
+      styles.swatchQuantumAccent,
+      styles.swatchQuantumSecond,
+    ],
+    ariaLabel: 'Use Quantum Indigo theme',
+  },
 ];
 
+const VALID_THEMES: Set<string> = new Set([
+  'obsidian',
+  'cyberpunk',
+  'nebula',
+  'aurora',
+  'solaris',
+  'neon-noir',
+  'arctic',
+  'monokai',
+  'terminal',
+  'quantum',
+]);
+
 function isThemeId(value: string | null): value is ThemeId {
-  return value === 'obsidian' || value === 'cyberpunk' || value === 'monokai';
+  return Boolean(value && VALID_THEMES.has(value));
 }
 
 function applyTheme(theme: ThemeId) {

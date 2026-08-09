@@ -59,7 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { label: 'Investigate', href: '/investigate', icon: Search, badge: '2 Modules' },
         { label: 'Explore', href: '/explore', icon: Compass, badge: '3 Modules' },
-        { label: 'Think', href: '/think', icon: Brain, badge: '4 Modules' },
+        { label: 'Think', href: '/think', icon: Brain, badge: '5 Modules' },
         { label: 'Test', href: '/test', icon: Zap, badge: '1 Module' },
         { label: 'Build', href: '/build', icon: Hammer, badge: '1 Module' },
         { label: 'Learn', href: '/learn', icon: GraduationCap, badge: '1 Module' },
@@ -173,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className={styles.statusCard}>
           <div className={styles.statusTitle}>
             <span className={styles.statusIndicator} aria-hidden="true" />
-            <span>11 Experiences Ready</span>
+            <span>12 Experiences Ready</span>
           </div>
           <span className={styles.statusSub}>
             <span>By Shaurya Singh</span>

@@ -172,6 +172,24 @@ export const EXPERIENCE_REGISTRY: ExperienceContract[] = [
     supportsScoring: false,
     hasQualitativeResults: true,
   },
+  {
+    id: 'exp_natural_writing',
+    slug: 'natural-writing',
+    title: 'Natural Writing',
+    shortDescription: 'Refine phrasing, correct grammar, and naturalize expression.',
+    description: 'Transform awkward, ungrammatical, or formulaic text into clear, fluent, authentic human expression while preserving core meaning.',
+    domain: 'THINK',
+    status: 'available',
+    difficulty: 'beginner',
+    estimatedDuration: '5-10 mins',
+    route: '/think/natural-writing',
+    version: '0.1.0',
+    iconName: 'PenTool',
+    tags: ['Writing', 'Naturalize', 'Grammar', 'Clarity'],
+    requiresAi: true,
+    supportsScoring: false,
+    hasQualitativeResults: true,
+  },
 
   // --- TEST DOMAIN ---
   {

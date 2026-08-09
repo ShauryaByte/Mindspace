@@ -117,7 +117,7 @@ export default function DashboardPage() {
               MINDSPACE is a platform of interactive thinking tools, logical reasoning instruments, and investigation challenges designed to test, structure, and deepen your thinking.
             </p>
           </div>
-          <Badge variant="cyan">11 Active Tools</Badge>
+          <Badge variant="cyan">12 Active Tools</Badge>
         </div>
       </section>
 

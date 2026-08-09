@@ -10,6 +10,8 @@ import { THOUGHT_MATCHING_PROMPT } from '@/features/thought-matching/prompts';
 import { validateThoughtComparisonResponse } from '@/features/thought-matching/validator';
 import { ONE_GOAL_PROMPT } from '@/features/one-goal/prompts';
 import { validateMissionDataResponse } from '@/features/one-goal/validator';
+import { NATURAL_WRITING_PROMPT } from '@/features/natural-writing/prompts';
+import { validateNaturalWritingResponse } from '@/features/natural-writing/validator';
 
 /**
  * Server-side AI Handler Proxy
@@ -21,6 +23,33 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { featureId, promptId, params } = body;
+
+    // 0. Handle Natural Writing AI requests
+    if (featureId === 'natural-writing') {
+      const text = (params?.text || '').trim();
+      const mode = params?.mode === 'GRAMMAR' ? 'GRAMMAR' : 'NATURALIZE';
+      const complexity = Number(params?.complexity || 3) as 1 | 2 | 3 | 4 | 5;
+
+      if (!text) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: { code: 'INVALID_INPUT', message: 'Input text cannot be empty.' },
+          },
+          { status: 400 }
+        );
+      }
+
+      const result = await callGeminiStructured(
+        {
+          systemPrompt: NATURAL_WRITING_PROMPT.systemPrompt,
+          userPrompt: NATURAL_WRITING_PROMPT.formatPrompt({ text, mode, complexity }),
+        },
+        validateNaturalWritingResponse
+      );
+
+      return NextResponse.json(result);
+    }
 
     // 1. Handle Explain It Like I'm Five AI requests
     if (featureId === 'explain-it-like-five' || featureId === 'explain-it-like-im-five') {

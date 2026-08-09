@@ -98,6 +98,66 @@
   background: #d946ef;
 }
 
+.swatchNebulaPrimary {
+  background: #060913;
+}
+
+.swatchNebulaAccent {
+  background: #8b5cf6;
+}
+
+.swatchNebulaSecond {
+  background: #3b82f6;
+}
+
+.swatchAuroraPrimary {
+  background: #040d0e;
+}
+
+.swatchAuroraAccent {
+  background: #10b981;
+}
+
+.swatchAuroraSecond {
+  background: #06b6d4;
+}
+
+.swatchSolarisPrimary {
+  background: #0c0a09;
+}
+
+.swatchSolarisAccent {
+  background: #f59e0b;
+}
+
+.swatchSolarisSecond {
+  background: #f97316;
+}
+
+.swatchNeonPrimary {
+  background: #0a050d;
+}
+
+.swatchNeonAccent {
+  background: #ec4899;
+}
+
+.swatchNeonSecond {
+  background: #a855f7;
+}
+
+.swatchArcticPrimary {
+  background: #0b111e;
+}
+
+.swatchArcticAccent {
+  background: #38bdf8;
+}
+
+.swatchArcticSecond {
+  background: #14b8a6;
+}
+
 .swatchMonokaiPrimary {
   background: #10110f;
 }
@@ -108,6 +168,30 @@
 
 .swatchMonokaiSecond {
   background: #f92672;
+}
+
+.swatchTerminalPrimary {
+  background: #050e07;
+}
+
+.swatchTerminalAccent {
+  background: #22c55e;
+}
+
+.swatchTerminalSecond {
+  background: #eab308;
+}
+
+.swatchQuantumPrimary {
+  background: #090919;
+}
+
+.swatchQuantumAccent {
+  background: #c084fc;
+}
+
+.swatchQuantumSecond {
+  background: #06b6d4;
 }
 
 .themeName {

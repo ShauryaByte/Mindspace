@@ -4,7 +4,7 @@ import { GoalInputParams } from './types';
 export const ONE_GOAL_PROMPT: AIPromptTemplate<GoalInputParams> = {
   id: 'one_goal_v1',
   featureId: 'one-goal',
-  systemPrompt: `You are an expert mission planning system in THE LAB platform. Your task is to convert a user's goal into a concrete, structured, milestone-based mission roadmap.
+  systemPrompt: `You are an expert mission planning system in MINDSPACE platform. Your task is to convert a user's goal into a concrete, structured, milestone-based mission roadmap.
   CRITICAL RULES:
   1. Understand the user's actual goal and subject domain (e.g., cybersecurity, programming, data analysis, fitness, language learning, career transition).
   2. Use the "why" to align milestones with the user's underlying motivation and real-world context.

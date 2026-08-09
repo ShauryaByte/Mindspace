@@ -74,7 +74,7 @@ export const AboutDeveloperModal: React.FC<AboutDeveloperModalProps> = ({
           </h2>
 
           <div className={styles.role}>
-            Developer / Creator of THE LAB
+            Developer / Creator of MINDSPACE
           </div>
 
           <p className={styles.tagline}>

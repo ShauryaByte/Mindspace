@@ -1,6 +1,6 @@
-# THE LAB — Isolated Feature Modules Architecture
+# MINDSPACE — Isolated Feature Modules Architecture
 
-This directory holds feature-specific logic, components, state, and prompts for THE LAB.
+This directory holds feature-specific logic, components, state, and prompts for MINDSPACE.
 
 ## Isolation Rules
 

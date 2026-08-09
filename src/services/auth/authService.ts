@@ -8,7 +8,7 @@ export class AuthService {
 
   private currentUser: User | null = {
     id: 'usr_dev_01',
-    email: 'researcher@the-lab.internal',
+    email: 'researcher@mindspace.internal',
     username: 'Lead Investigator',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),

@@ -4,7 +4,7 @@ import { ThoughtAnalysisParams } from './types';
 export const THOUGHT_JUDGMENT_PROMPT: AIPromptTemplate<ThoughtAnalysisParams> = {
   id: 'thought_judgment_v1',
   featureId: 'thought-judgment',
-  systemPrompt: `You are an expert analytical reasoning evaluator in THE LAB platform. Your task is to evaluate the logical structure, clarity, assumptions, evidence, and counterarguments of a submitted claim or argument. 
+  systemPrompt: `You are an expert analytical reasoning evaluator in MINDSPACE platform. Your task is to evaluate the logical structure, clarity, assumptions, evidence, and counterarguments of a submitted claim or argument.
   CRITICAL RULES:
   1. Evaluate the ARGUMENT/REASONING ONLY. Never judge the person, their intelligence, moral character, or worth.
   2. Maintain absolute neutrality. Do not label a claim 'wrong' simply because of differing viewpoints.

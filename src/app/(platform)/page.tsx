@@ -118,7 +118,7 @@ export default function DashboardPage() {
               Central Platform Hub
             </h1>
             <p className={styles.heroSubtitle}>
-              THE LAB - Modular interactive platform designed for curiosity, investigation, reasoning, and self-discovery.
+              MINDSPACE - Modular interactive platform designed for curiosity, investigation, reasoning, and self-discovery.
             </p>
           </div>
           <Badge variant="cyan">11 Experiences Active</Badge>
@@ -203,7 +203,7 @@ export default function DashboardPage() {
             Experience Domains
           </h2>
           <p className={styles.sectionText}>
-            Six instruments, each tuned to a different mode of inquiry inside THE LAB.
+            Six instruments, each tuned to a different mode of inquiry inside MINDSPACE.
           </p>
         </div>
 

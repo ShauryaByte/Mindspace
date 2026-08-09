@@ -1,7 +1,7 @@
-# PROJECT ARCHITECTURE & SOURCE OF TRUTH
+# PROJECT ARCHITECTURE & SOURCE OF TRUTH — MINDSPACE
 
 ## 1. Product Vision
-**THE LAB** is a premium interactive platform centered around curiosity, investigation, exploration, reasoning, self-discovery, simulation, learning, experimentation, and personal progress. It is designed to feel like a futuristic digital laboratory rather than a traditional corporate website or generic SaaS product.
+**MINDSPACE** is a premium interactive platform centered around curiosity, investigation, exploration, reasoning, self-discovery, simulation, learning, experimentation, and personal progress. It is designed to feel like a futuristic digital laboratory rather than a traditional corporate website or generic SaaS product.
 
 ---
 
@@ -53,7 +53,7 @@ the-lab/
 
 ## 5. Developer Section Specifications
 - **Developer Name**: `Shaurya Singh`
-- **Role**: `Developer / Creator of THE LAB`
+- **Role**: `Developer / Creator of MINDSPACE`
 - **Contact Email**: `Shauryaofficialx@gmail.com`
 - **Tagline**: `"Built with curiosity, experimentation, and an obsession with making the web more interesting."`
 - **Avatar Emblem**: Typographic `SS` with cyan-violet gradient treatment (`linear-gradient(135deg, #38bdf8, #a855f7)`).

@@ -112,7 +112,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <FlaskConical size={20} />
         </div>
         <div>
-          <span className={styles.logoTitle}>THE LAB</span>
+          <span className={styles.logoTitle}>MINDSPACE</span>
         </div>
         <button
           type="button"

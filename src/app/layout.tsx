@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'THE LAB — Interactive Platform',
+  title: 'MINDSPACE — Interactive Platform',
   description:
     'A modular interactive platform focused on curiosity, investigation, reasoning, and self-discovery.',
 };

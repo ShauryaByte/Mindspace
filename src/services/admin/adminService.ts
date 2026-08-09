@@ -39,12 +39,11 @@ export class AdminService {
 
     try {
       const supabase = await createClient();
-      await supabase.from('admin_audit_log').insert({
-        admin_user_id: userId,
-        action,
-        target_type: targetType || null,
-        target_id: targetId || null,
-        metadata: metadata || {},
+      await supabase.rpc('log_admin_action', {
+        p_action: action,
+        p_target_type: targetType || null,
+        p_target_id: targetId || null,
+        p_metadata: metadata || {},
       });
     } catch {
       // Audit log error handled silently

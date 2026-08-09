@@ -224,7 +224,7 @@ create policy "Anyone can view active announcements"
   using (
     (is_active = true
     and (starts_at is null or starts_at <= now())
-    and (expires_at is null or expires_at >= now()))
+    and (expires_at is null or expires_at > now()))
     or public.is_admin()
   );
 
@@ -277,13 +277,14 @@ create policy "Admins manage badges"
   using (public.is_admin())
   with check (public.is_admin());
 
--- Seed initial badges
+-- Seed 5 normal badges + 1 exclusive admin badge (Total 6 badges)
 insert into public.badges (slug, name, description, icon, rarity, visual_variant)
 values
   ('explorer', 'Cognitive Explorer', 'Awarded for investigating diverse domain trajectories across MINDSPACE.', 'compass', 'common', 'cyan'),
   ('thinker', 'Deep Thinker', 'Awarded for completing complex mental modeling and scenario analysis.', 'brain', 'rare', 'violet'),
   ('investigator', 'Lead Investigator', 'Awarded for thorough analysis and empirical evidence evaluation.', 'search', 'rare', 'emerald'),
   ('builder', 'System Architect', 'Awarded for constructing advanced structured thought frameworks.', 'cpu', 'epic', 'amber'),
+  ('challenger', 'Counterfactual Challenger', 'Awarded for pushing past conventional boundaries and challenging assumptions.', 'zap', 'rare', 'rose'),
   ('admin_core', 'MINDSPACE Administrator', 'Exclusive developer badge denoting core platform authorization.', 'shield', 'admin', 'gold_shimmer')
 on conflict (slug) do nothing;
 
@@ -335,7 +336,14 @@ create policy "Users and admins view badge requests"
 create policy "Users create own badge requests"
   on public.badge_requests
   for insert
-  with check (auth.uid() = user_id and status = 'pending');
+  with check (
+    auth.uid() = user_id
+    and status = 'pending'
+    and badge_id in (
+      select id from public.badges
+      where rarity != 'admin' and is_active = true
+    )
+  );
 
 create policy "Admins review badge requests"
   on public.badge_requests
@@ -366,7 +374,45 @@ create policy "Admins view audit log"
   for select
   using (public.is_admin());
 
-create policy "Admins write audit log"
-  on public.admin_audit_log
-  for insert
-  with check (public.is_admin() and auth.uid() = admin_user_id);
+create or replace function public.log_admin_action(
+  p_action text,
+  p_target_type text default null,
+  p_target_id uuid default null,
+  p_metadata jsonb default '{}'::jsonb
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  caller_id uuid;
+  log_id uuid;
+begin
+  caller_id := auth.uid();
+  if caller_id is null or not public.is_admin() then
+    raise exception 'Unauthorized: Caller is not an administrator.';
+  end if;
+
+  insert into public.admin_audit_log (
+    admin_user_id,
+    action,
+    target_type,
+    target_id,
+    metadata
+  )
+  values (
+    caller_id,
+    p_action,
+    p_target_type,
+    p_target_id,
+    p_metadata
+  )
+  returning id into log_id;
+
+  return log_id;
+end;
+$$;
+
+revoke execute on function public.log_admin_action(text, text, uuid, jsonb) from public, anon;
+grant execute on function public.log_admin_action(text, text, uuid, jsonb) to authenticated;

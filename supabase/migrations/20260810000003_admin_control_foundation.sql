@@ -1,7 +1,7 @@
 -- =====================================================================
 -- MINDSPACE DATABASE MIGRATION — ADMIN CONTROL FOUNDATION
 -- Migration Version: 20260810000003
--- Security Hardened: Phase D.0
+-- Security Hardened: Phase D.0.1
 -- =====================================================================
 
 -- 1. ANNOUNCEMENTS TABLE
@@ -20,14 +20,14 @@ create table if not exists public.announcements (
 
 alter table public.announcements enable row level security;
 
--- Public / Authenticated read active eligible announcements
+-- Public / Authenticated read currently eligible active announcements
 create policy "Anyone can view active announcements"
   on public.announcements
   for select
   using (
     (is_active = true
     and (starts_at is null or starts_at <= now())
-    and (expires_at is null or expires_at >= now()))
+    and (expires_at is null or expires_at > now()))
     or public.is_admin()
   );
 
@@ -84,13 +84,14 @@ create policy "Admins manage badges"
   using (public.is_admin())
   with check (public.is_admin());
 
--- Seed 5 initial badges
+-- Seed 5 normal badges + 1 exclusive admin badge (Total 6 badges)
 insert into public.badges (slug, name, description, icon, rarity, visual_variant)
 values
   ('explorer', 'Cognitive Explorer', 'Awarded for investigating diverse domain trajectories across MINDSPACE.', 'compass', 'common', 'cyan'),
   ('thinker', 'Deep Thinker', 'Awarded for completing complex mental modeling and scenario analysis.', 'brain', 'rare', 'violet'),
   ('investigator', 'Lead Investigator', 'Awarded for thorough analysis and empirical evidence evaluation.', 'search', 'rare', 'emerald'),
   ('builder', 'System Architect', 'Awarded for constructing advanced structured thought frameworks.', 'cpu', 'epic', 'amber'),
+  ('challenger', 'Counterfactual Challenger', 'Awarded for pushing past conventional boundaries and challenging assumptions.', 'zap', 'rare', 'rose'),
   ('admin_core', 'MINDSPACE Administrator', 'Exclusive developer badge denoting core platform authorization.', 'shield', 'admin', 'gold_shimmer')
 on conflict (slug) do nothing;
 
@@ -142,11 +143,18 @@ create policy "Users and admins view badge requests"
   for select
   using (auth.uid() = user_id or public.is_admin());
 
--- Users can create requests ONLY for themselves
+-- Users can create requests ONLY for themselves and ONLY for non-admin requestable badges
 create policy "Users create own badge requests"
   on public.badge_requests
   for insert
-  with check (auth.uid() = user_id and status = 'pending');
+  with check (
+    auth.uid() = user_id
+    and status = 'pending'
+    and badge_id in (
+      select id from public.badges
+      where rarity != 'admin' and is_active = true
+    )
+  );
 
 -- Only admins can update badge requests (approval/rejection)
 create policy "Admins review badge requests"
@@ -161,7 +169,7 @@ create policy "Admins delete badge requests"
   for delete
   using (public.is_admin());
 
--- 6. ADMIN AUDIT LOG TABLE (Immutable)
+-- 6. ADMIN AUDIT LOG TABLE (Immutable - No direct client INSERT policy)
 create table if not exists public.admin_audit_log (
   id uuid primary key default gen_random_uuid(),
   admin_user_id uuid not null references public.profiles(id) on delete cascade,
@@ -180,10 +188,48 @@ create policy "Admins view audit log"
   for select
   using (public.is_admin());
 
--- Only admins can insert audit logs
-create policy "Admins write audit log"
-  on public.admin_audit_log
-  for insert
-  with check (public.is_admin() and auth.uid() = admin_user_id);
+-- SECURITY DEFINER function to log admin actions safely without direct client INSERT privileges
+create or replace function public.log_admin_action(
+  p_action text,
+  p_target_type text default null,
+  p_target_id uuid default null,
+  p_metadata jsonb default '{}'::jsonb
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  caller_id uuid;
+  log_id uuid;
+begin
+  caller_id := auth.uid();
+  if caller_id is null or not public.is_admin() then
+    raise exception 'Unauthorized: Caller is not an administrator.';
+  end if;
+
+  insert into public.admin_audit_log (
+    admin_user_id,
+    action,
+    target_type,
+    target_id,
+    metadata
+  )
+  values (
+    caller_id,
+    p_action,
+    p_target_type,
+    p_target_id,
+    p_metadata
+  )
+  returning id into log_id;
+
+  return log_id;
+end;
+$$;
+
+revoke execute on function public.log_admin_action(text, text, uuid, jsonb) from public, anon;
+grant execute on function public.log_admin_action(text, text, uuid, jsonb) to authenticated;
 
 -- Immutable: Zero UPDATE or DELETE policies are granted to any user.

@@ -163,6 +163,30 @@ export class AuthService {
       },
     };
   }
+
+  /**
+   * Fetch public profile information (safe columns only) via public_profiles view
+   */
+  public async fetchPublicProfile(userId: string): Promise<Partial<UserProfile> | null> {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('public_profiles')
+      .select('id, username, display_name, avatar_url, bio')
+      .eq('id', userId)
+      .single();
+
+    if (error || !data) {
+      return null;
+    }
+
+    return {
+      userId: data.id,
+      username: data.username,
+      displayName: data.display_name || data.username,
+      avatarUrl: data.avatar_url,
+      bio: data.bio,
+    };
+  }
 }
 
 export const authService = AuthService.getInstance();

@@ -1,6 +1,7 @@
 -- =====================================================================
 -- MINDSPACE DATABASE MIGRATION — AUTH, PROFILES & RLS FOUNDATION
 -- Migration Version: 20260810000000
+-- Security Hardened: Phase A.1
 -- =====================================================================
 
 -- 1. PROFILES TABLE (Linked 1:1 to auth.users)
@@ -19,14 +20,29 @@ create table if not exists public.profiles (
 -- Index for fast username lookups
 create index if not exists idx_profiles_username on public.profiles(username);
 
--- 2. ROW LEVEL SECURITY (RLS) FOR PROFILES
+-- 2. POSTGRESQL ADMIN AUTHORIZATION HELPER
+-- SECURITY DEFINER function to check admin role safely without RLS recursion
+create or replace function public.is_admin(user_id uuid default auth.uid())
+returns boolean as $$
+begin
+  if user_id is null then
+    return false;
+  end if;
+  return exists (
+    select 1 from public.profiles
+    where id = user_id and role = 'admin'
+  );
+end;
+$$ language plpgsql security definer stable;
+
+-- 3. ROW LEVEL SECURITY (RLS) FOR PROFILES
 alter table public.profiles enable row level security;
 
--- RLS Policy: Public can view basic profile information
-create policy "Public profiles are viewable by everyone"
+-- RLS Policy: Users can view their own full profile row; Admins can view any profile row
+create policy "Users and admins can view profile records"
   on public.profiles
   for select
-  using (true);
+  using (auth.uid() = id or public.is_admin());
 
 -- RLS Policy: Authenticated users can update ONLY their own allowed profile fields.
 -- Strict Check: Users CANNOT change their own role or status.
@@ -41,29 +57,53 @@ create policy "Users can update own profile"
   );
 
 -- RLS Policy: Administrators can perform full operations on any profile
-create policy "Admins can perform all operations on profiles"
+create policy "Admins manage profiles"
   on public.profiles
   for all
-  using (
-    exists (
-      select 1 from public.profiles
-      where id = auth.uid() and role = 'admin'
-    )
-  );
+  using (public.is_admin());
 
--- 3. AUTOMATIC PROFILE CREATION TRIGGER ON SIGNUP
+-- 4. PUBLIC PROFILES PRIVACY VIEW (Exposes only non-sensitive columns)
+create or replace view public.public_profiles
+with (security_invoker = false) as
+select
+  id,
+  username,
+  display_name,
+  avatar_url,
+  bio,
+  created_at
+from public.profiles;
+
+-- Grant public read access to public_profiles view
+grant select on public.public_profiles to anon, authenticated;
+
+-- 5. COLLISION-RESISTANT AUTOMATIC PROFILE CREATION TRIGGER ON SIGNUP
 create or replace function public.handle_new_user()
 returns trigger as $$
 declare
   raw_user_name text;
+  base_username text;
   clean_username text;
+  counter integer := 0;
 begin
   raw_user_name := new.raw_user_meta_data->>'username';
   if raw_user_name is null or trim(raw_user_name) = '' then
-    clean_username := 'user_' || lower(substr(new.id::text, 1, 8));
+    base_username := 'user_' || lower(substr(new.id::text, 1, 8));
   else
-    clean_username := lower(trim(raw_user_name));
+    -- Sanitize username: lowercase, alphanumeric and underscores only
+    base_username := lower(regexp_replace(trim(raw_user_name), '[^a-zA-Z0-9_]', '', 'g'));
+    if base_username = '' then
+      base_username := 'user_' || lower(substr(new.id::text, 1, 8));
+    end if;
   end if;
+
+  clean_username := base_username;
+
+  -- Ensure unique username without throwing duplicate handle errors
+  while exists (select 1 from public.profiles where username = clean_username) loop
+    counter := counter + 1;
+    clean_username := base_username || '_' || counter;
+  end loop;
 
   insert into public.profiles (
     id,
@@ -93,7 +133,7 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- 4. USER SETTINGS TABLE (Server-side Account Preferences)
+-- 6. USER SETTINGS TABLE (Server-side Account Preferences)
 create table if not exists public.user_settings (
   user_id uuid primary key references public.profiles(id) on delete cascade,
   theme text not null default 'obsidian',
@@ -123,7 +163,7 @@ create policy "Users can update own settings"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
--- 5. HISTORY SESSIONS TABLE (Cloud History Foundation for Phase C)
+-- 7. HISTORY SESSIONS TABLE (Cloud History Foundation for Phase C)
 create table if not exists public.history_sessions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,

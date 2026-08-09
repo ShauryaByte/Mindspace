@@ -59,7 +59,9 @@ export interface BadgeRequest {
   createdAt: string;
   updatedAt: string;
   userUsername?: string;
+  userDisplayName?: string;
   badgeName?: string;
+  badgeSlug?: string;
 }
 
 export interface AdminAuditLogEntry {
@@ -71,6 +73,20 @@ export interface AdminAuditLogEntry {
   metadata?: Record<string, unknown>;
   createdAt: string;
   adminUsername?: string;
+}
+
+export interface AdminUserListItem {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarUrl?: string;
+  bio?: string;
+  role: 'user' | 'admin';
+  status: 'active' | 'suspended';
+  createdAt: string;
+  badgeCount: number;
+  historySessionCount: number;
+  badges: UserBadge[];
 }
 
 export interface AdminOverviewStats {

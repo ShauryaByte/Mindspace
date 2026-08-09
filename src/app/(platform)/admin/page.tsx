@@ -4,8 +4,8 @@ import { AdminService } from '@/services/admin/adminService';
 import { AdminView } from '@/features/admin/AdminView';
 
 export const metadata = {
-  title: 'Admin Control Center — MINDSPACE',
-  description: 'MINDSPACE administrative controls, statistics, and audit logs.',
+  title: 'Admin Control Room — MINDSPACE',
+  description: 'MINDSPACE administrative control center, telemetry, announcements, user management, and audit logs.',
 };
 
 export default async function AdminPage() {
@@ -15,12 +15,28 @@ export default async function AdminPage() {
     redirect('/');
   }
 
-  const stats = await AdminService.getOverviewStats();
-  const auditLogs = await AdminService.getRecentAuditLogs(10);
+  const [stats, initialUsers, initialAnnouncements, badges, initialBadgeRequests, initialAuditLogs] =
+    await Promise.all([
+      AdminService.getOverviewStats(),
+      AdminService.listUsers(),
+      AdminService.listAnnouncements(),
+      AdminService.listBadges(),
+      AdminService.listBadgeRequests(),
+      AdminService.getRecentAuditLogs(50),
+    ]);
 
   if (!stats) {
     redirect('/');
   }
 
-  return <AdminView stats={stats} auditLogs={auditLogs} />;
+  return (
+    <AdminView
+      stats={stats}
+      initialUsers={initialUsers}
+      initialAnnouncements={initialAnnouncements}
+      badges={badges}
+      initialBadgeRequests={initialBadgeRequests}
+      initialAuditLogs={initialAuditLogs}
+    />
+  );
 }

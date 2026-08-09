@@ -41,3 +41,33 @@
   color: var(--text-muted);
   border-color: var(--border-subtle);
 }
+
+.rose {
+  background: var(--accent-red-glow);
+  color: var(--accent-red);
+  border-color: color-mix(in srgb, var(--accent-red) 32%, transparent);
+}
+
+.gold_shimmer {
+  background-color: var(--accent-amber-glow);
+  color: var(--accent-amber);
+  border-color: color-mix(in srgb, var(--accent-amber) 38%, transparent);
+  background-image: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.12) 50%, transparent 65%);
+  background-size: 220% 100%;
+  animation: goldShimmer 3.5s linear infinite;
+}
+
+@keyframes goldShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold_shimmer {
+    animation: none;
+  }
+}

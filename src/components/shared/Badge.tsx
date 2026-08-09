@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import styles from './Badge.module.css';
 
 export interface BadgeProps {
-  variant?: 'cyan' | 'violet' | 'emerald' | 'amber' | 'muted';
+  variant?: 'cyan' | 'violet' | 'emerald' | 'amber' | 'muted' | 'rose' | 'gold_shimmer';
   children: React.ReactNode;
   className?: string;
 }

@@ -147,6 +147,7 @@ export class AuthService {
       bio: data.bio,
       role: data.role as UserRole,
       status: data.status as UserAccountStatus,
+      createdAt: data.created_at || undefined,
       level: 1,
       totalXp: 0,
       preferences: {

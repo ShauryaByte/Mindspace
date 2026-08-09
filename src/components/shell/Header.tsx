@@ -12,9 +12,12 @@ import {
   History,
   LogOut,
   LogIn,
+  UserPlus,
+  Shield,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { authService } from '@/services/auth/authService';
+import { Badge } from '@/components/shared/Badge';
 import styles from './Header.module.css';
 
 export interface HeaderProps {
@@ -66,7 +69,9 @@ export const Header: React.FC<HeaderProps> = ({
   // Auth & Dropdown state
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [displayName, setDisplayName] = useState<string>('Researcher');
+  const [username, setUsername] = useState<string>('');
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
+  const [role, setRole] = useState<'admin' | 'researcher' | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -97,12 +102,16 @@ export const Header: React.FC<HeaderProps> = ({
           const userProfile = await authService.fetchProfile(user.id);
           if (userProfile) {
             setDisplayName(userProfile.displayName || userProfile.username || 'Researcher');
+            setUsername(userProfile.username || '');
             setAvatarUrl(userProfile.avatarUrl);
+            setRole(userProfile.role === 'admin' ? 'admin' : 'researcher');
           } else {
             setDisplayName(user.user_metadata?.display_name || user.email?.split('@')[0] || 'Researcher');
+            setRole(null);
           }
         } else {
           setIsAuthenticated(false);
+          setRole(null);
         }
       } catch {
         setIsAuthenticated(false);
@@ -219,19 +228,29 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               className={styles.userBtn}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Account options menu"
+              aria-label={`Account options menu for ${displayName}`}
               aria-expanded={isMenuOpen}
             >
-              <div className={styles.userAvatar}>
-                {avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={avatarUrl}
-                    alt={displayName}
-                    style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
+              <div className={styles.userAvatarWrap}>
+                <div className={styles.userAvatar}>
+                  {avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={avatarUrl}
+                      alt={displayName}
+                      style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
+                    />
+                  ) : (
+                    getInitials(displayName)
+                  )}
+                </div>
+                {role && (
+                  <span
+                    className={`${styles.roleDot} ${
+                      role === 'admin' ? styles.roleDotAdmin : styles.roleDotResearcher
+                    }`}
+                    title={role === 'admin' ? 'MINDSPACE Administrator' : 'Researcher'}
                   />
-                ) : (
-                  getInitials(displayName)
                 )}
               </div>
               <span>{displayName}</span>
@@ -239,9 +258,36 @@ export const Header: React.FC<HeaderProps> = ({
 
             {isMenuOpen && (
               <div className={styles.accountMenu} role="menu">
+                <div className={styles.roleBar}>
+                  <div className={styles.roleBarAvatar}>
+                    {avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={avatarUrl}
+                        alt={displayName}
+                        style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
+                      />
+                    ) : (
+                      getInitials(displayName)
+                    )}
+                  </div>
+                  <div className={styles.roleBarInfo}>
+                    <span className={styles.roleBarTitle}>{displayName}</span>
+                    <span className={styles.roleBarHandle}>@{username || 'researcher'}</span>
+                  </div>
+                  {role === 'admin' ? (
+                    <Badge variant="gold_shimmer">
+                      <Shield size={10} />
+                      ADMIN
+                    </Badge>
+                  ) : (
+                    <Badge variant="emerald">Researcher</Badge>
+                  )}
+                </div>
+
                 <Link href="/account" className={styles.menuItem} onClick={() => setIsMenuOpen(false)} role="menuitem">
                   <UserIcon size={15} />
-                  <span>My Profile &amp; Account</span>
+                  <span>My Account &amp; Profile</span>
                 </Link>
 
                 <Link href="/history" className={styles.menuItem} onClick={() => setIsMenuOpen(false)} role="menuitem">
@@ -254,6 +300,18 @@ export const Header: React.FC<HeaderProps> = ({
                   <span>Platform Settings</span>
                 </Link>
 
+                {role === 'admin' && (
+                  <Link
+                    href="/admin"
+                    className={`${styles.menuItem} ${styles.adminMenuItem}`}
+                    onClick={() => setIsMenuOpen(false)}
+                    role="menuitem"
+                  >
+                    <Shield size={15} />
+                    <span>Admin Control Room</span>
+                  </Link>
+                )}
+
                 <div className={styles.menuDivider} />
 
                 <button type="button" onClick={handleSignOut} className={styles.menuItem} role="menuitem" style={{ color: '#fca5a5' }}>
@@ -264,10 +322,16 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
         ) : (
-          <Link href="/login" className={styles.guestSignInBtn}>
-            <LogIn size={15} />
-            <span>Sign In</span>
-          </Link>
+          <div className={styles.guestActions}>
+            <Link href="/signup" className={styles.guestCreateBtn}>
+              <UserPlus size={15} />
+              <span>Create Account</span>
+            </Link>
+            <Link href="/login" className={styles.guestSignInBtn}>
+              <LogIn size={15} />
+              <span>Sign In</span>
+            </Link>
+          </div>
         )}
       </div>
     </header>

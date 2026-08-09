@@ -172,6 +172,11 @@
   transform: translateY(-1px);
 }
 
+.userAvatarWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
 .userAvatar {
   width: 26px;
   height: 26px;
@@ -184,6 +189,27 @@
   font-weight: 700;
   color: var(--text-on-accent);
   flex-shrink: 0;
+}
+
+.roleDot {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-glass);
+  pointer-events: none;
+}
+
+.roleDotAdmin {
+  background: var(--accent-amber);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.9);
+}
+
+.roleDotResearcher {
+  background: var(--accent-emerald);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
 }
 
 /* Touch-friendly profile control on small screens */
@@ -255,6 +281,111 @@
   height: 1px;
   background: var(--border-subtle);
   margin: var(--space-1) 0;
+}
+
+.roleBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-1);
+}
+
+.roleBarAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-on-accent);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.roleBarInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.roleBarTitle {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.roleBarHandle {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adminMenuItem:hover {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--accent-amber);
+}
+
+.guestActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guestCreateBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+}
+
+.guestCreateBtn:hover {
+  border-color: var(--accent-violet);
+  color: var(--accent-violet);
+  background: rgba(139, 92, 246, 0.08);
+}
+
+@media (max-width: 640px) {
+  .guestCreateBtn span {
+    display: none;
+  }
+
+  .guestCreateBtn {
+    padding: 7px;
+    width: 36px;
+    height: 36px;
+    justify-content: center;
+  }
+
+  .guestSignInBtn span {
+    display: none;
+  }
+
+  .guestSignInBtn {
+    padding: 7px;
+    width: 36px;
+    height: 36px;
+    justify-content: center;
+  }
 }
 
 .guestSignInBtn {

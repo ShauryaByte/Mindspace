@@ -23,6 +23,7 @@ export interface UserProfile {
   bio?: string;
   role?: UserRole;
   status?: UserAccountStatus;
+  createdAt?: string;
   level: number;
   totalXp: number;
   preferences: UserPreferences;

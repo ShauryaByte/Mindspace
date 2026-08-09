@@ -1,8 +1,8 @@
 import { AccountView } from '@/features/account/AccountView';
 
 export const metadata = {
-  title: 'Account Settings — MINDSPACE',
-  description: 'Manage your MINDSPACE account identity, profile settings, and session.',
+  title: 'Account & Profile — MINDSPACE',
+  description: 'Manage your MINDSPACE account identity, profile, security, and verified milestones.',
 };
 
 export default function AccountPage() {

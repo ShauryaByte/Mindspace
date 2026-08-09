@@ -3,9 +3,40 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, UserPlus, AlertCircle, CheckCircle2, Sparkles } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  UserPlus,
+  AlertCircle,
+  CheckCircle2,
+  Sparkles,
+  Mail,
+  Lock,
+  AtSign,
+  User as UserIcon,
+  Check,
+  X,
+} from 'lucide-react';
 import { authService } from '@/services/auth/authService';
+import { translateAuthError } from './errors';
 import styles from './Auth.module.css';
+
+const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,20}$/;
+
+function usernameStrength(username: string): 'empty' | 'valid' | 'invalid' {
+  if (!username) return 'empty';
+  return USERNAME_PATTERN.test(username) ? 'valid' : 'invalid';
+}
+
+function passwordStrength(password: string): 0 | 1 | 2 | 3 {
+  if (!password) return 0;
+  let score = 0;
+  if (password.length >= 6) score += 1;
+  if (password.length >= 10) score += 1;
+  if (/[A-Z]/.test(password) && /[0-9]/.test(password)) score += 1;
+  if (/[^a-zA-Z0-9]/.test(password) && password.length >= 8) score += 1;
+  return Math.min(score, 3) as 0 | 1 | 2 | 3;
+}
 
 export const SignupView: React.FC = () => {
   const router = useRouter();
@@ -22,12 +53,18 @@ export const SignupView: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  const usernameState = usernameStrength(username.trim());
+  const strength = passwordStrength(password);
+  const passwordsMatch = confirmPassword !== '' ? password === confirmPassword : null;
+
+  const strengthLabel =
+    strength <= 1 ? 'Basic' : strength === 2 ? 'Good' : 'Strong';
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    // Client validation
     if (!username || !email || !password || !confirmPassword) {
       setErrorMsg('Please fill in all required fields.');
       return;
@@ -44,7 +81,7 @@ export const SignupView: React.FC = () => {
     }
 
     const cleanUsername = username.trim().toLowerCase();
-    if (!/^[a-zA-Z0-9_]{3,20}$/.test(cleanUsername)) {
+    if (!USERNAME_PATTERN.test(cleanUsername)) {
       setErrorMsg('Username must be 3-20 characters long and contain only letters, numbers, and underscores.');
       return;
     }
@@ -60,19 +97,19 @@ export const SignupView: React.FC = () => {
       });
 
       if (error) {
-        if (error.message.includes('already registered')) {
-          setErrorMsg('An account with this email address already exists. Try signing in.');
-        } else if (error.message.includes('username')) {
-          setErrorMsg('This username is already taken. Please choose another one.');
-        } else {
-          setErrorMsg(error.message || 'Account creation failed. Please try again.');
-        }
+        setErrorMsg(translateAuthError(error.message, 'Account creation failed. Please try again.'));
       } else if (data?.user) {
-        setSuccessMsg('Account created successfully! Redirecting to your account dashboard...');
-        setTimeout(() => {
-          router.push('/account');
-          router.refresh();
-        }, 1500);
+        if (!data.session) {
+          setSuccessMsg(
+            'Your identity is created. We\'ve sent a confirmation email — verify your address to complete sign-up.'
+          );
+        } else {
+          setSuccessMsg('Your MINDSPACE identity is ready. Opening your account...');
+          setTimeout(() => {
+            router.push('/account');
+            router.refresh();
+          }, 1200);
+        }
       }
     } catch {
       setErrorMsg('An unexpected error occurred. Please try again later.');
@@ -88,11 +125,7 @@ export const SignupView: React.FC = () => {
     try {
       const { error } = await authService.signInWithGoogle();
       if (error) {
-        if (error.message.includes('provider is not enabled')) {
-          setErrorMsg('Google sign-up is not configured yet for this Supabase project.');
-        } else {
-          setErrorMsg(error.message || 'Google sign-up failed. Please use email & password.');
-        }
+        setErrorMsg(translateAuthError(error.message, 'Google sign-up failed. Please use email & password.'));
       }
     } catch {
       setErrorMsg('Google sign-up failed. Please use email & password.');
@@ -104,22 +137,31 @@ export const SignupView: React.FC = () => {
   return (
     <div className={styles.authWrapper}>
       <div className={styles.authCard}>
+        <div className={styles.authBrand}>
+          <div className={styles.brandMark} aria-hidden="true">
+            <UserIcon size={22} />
+          </div>
+          <div className={styles.brandWordmark}>MINDSPACE</div>
+          <div className={styles.brandTagline}>Create Your Identity</div>
+        </div>
+
         <div className={styles.authHeader}>
-          <h1 className={styles.authTitle}>Create Your Account</h1>
+          <h1 className={styles.authTitle}>Create Your MINDSPACE Identity</h1>
           <p className={styles.authSubtitle}>
-            Join MINDSPACE to save your cognitive trajectories and unlock cloud identity.
+            A persistent researcher identity with cloud trajectory storage across
+            every device you use.
           </p>
         </div>
 
         {errorMsg && (
-          <div className={styles.errorBanner} role="alert">
+          <div className={styles.errorBanner} role="alert" aria-live="assertive">
             <AlertCircle size={16} aria-hidden="true" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className={styles.successBanner} role="status">
+          <div className={styles.successBanner} role="status" aria-live="polite">
             <CheckCircle2 size={16} aria-hidden="true" />
             <span>{successMsg}</span>
           </div>
@@ -131,17 +173,28 @@ export const SignupView: React.FC = () => {
               Username *
             </label>
             <div className={styles.inputWrapper}>
+              <span className={styles.inputIcon} aria-hidden="true">
+                <AtSign size={15} />
+              </span>
               <input
                 id="username"
                 type="text"
                 required
+                autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="e.g. quantum_explorer"
-                className={styles.input}
+                className={`${styles.input} ${styles.inputWithIcon}`}
                 disabled={isLoading}
+                aria-describedby="username-hint"
+                aria-invalid={usernameState === 'invalid'}
               />
             </div>
+            <span id="username-hint" className={styles.fieldHint}>
+              {usernameState === 'invalid'
+                ? '3-20 characters. Letters, numbers, and underscores only.'
+                : 'Your public handle — 3-20 characters, letters, numbers and underscores.'}
+            </span>
           </div>
 
           <div className={styles.inputGroup}>
@@ -149,13 +202,16 @@ export const SignupView: React.FC = () => {
               Display Name (Optional)
             </label>
             <div className={styles.inputWrapper}>
+              <span className={styles.inputIcon} aria-hidden="true">
+                <UserIcon size={15} />
+              </span>
               <input
                 id="displayName"
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g. Alex Mercer"
-                className={styles.input}
+                className={`${styles.input} ${styles.inputWithIcon}`}
                 disabled={isLoading}
               />
             </div>
@@ -166,6 +222,9 @@ export const SignupView: React.FC = () => {
               Email Address *
             </label>
             <div className={styles.inputWrapper}>
+              <span className={styles.inputIcon} aria-hidden="true">
+                <Mail size={15} />
+              </span>
               <input
                 id="signup-email"
                 type="email"
@@ -174,7 +233,7 @@ export const SignupView: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className={styles.input}
+                className={`${styles.input} ${styles.inputWithIcon}`}
                 disabled={isLoading}
               />
             </div>
@@ -185,14 +244,18 @@ export const SignupView: React.FC = () => {
               Password *
             </label>
             <div className={styles.inputWrapper}>
+              <span className={styles.inputIcon} aria-hidden="true">
+                <Lock size={15} />
+              </span>
               <input
                 id="signup-password"
                 type={showPassword ? 'text' : 'password'}
                 required
+                autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 6 characters"
-                className={`${styles.input} ${styles.passwordInput}`}
+                className={`${styles.input} ${styles.inputWithIcon} ${styles.passwordInput}`}
                 disabled={isLoading}
               />
               <button
@@ -204,6 +267,28 @@ export const SignupView: React.FC = () => {
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
+            {password && (
+              <div className={styles.strengthMeter} aria-hidden="true">
+                {[1, 2, 3].map((i) => (
+                  <span
+                    key={i}
+                    className={`${styles.strengthSegment} ${
+                      strength >= i
+                        ? strength <= 1
+                          ? styles.weak
+                          : strength === 2
+                            ? styles.mid
+                            : styles.strong
+                        : ''
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+            <span className={styles.fieldHint}>
+              At least 6 characters. Mix uppercase, numbers and symbols for a
+              stronger key.
+            </span>
           </div>
 
           <div className={styles.inputGroup}>
@@ -211,25 +296,40 @@ export const SignupView: React.FC = () => {
               Confirm Password *
             </label>
             <div className={styles.inputWrapper}>
+              <span className={styles.inputIcon} aria-hidden="true">
+                <Lock size={15} />
+              </span>
               <input
                 id="confirmPassword"
                 type={showPassword ? 'text' : 'password'}
                 required
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter password"
-                className={styles.input}
+                className={`${styles.input} ${styles.inputWithIcon} ${styles.passwordInput}`}
                 disabled={isLoading}
+                aria-invalid={passwordsMatch === false}
               />
             </div>
+            {passwordsMatch !== null &&
+              (passwordsMatch ? (
+                <span className={`${styles.matchHint} ${styles.matchOk}`}>
+                  <Check size={13} aria-hidden="true" /> Passwords match
+                </span>
+              ) : (
+                <span className={`${styles.matchHint} ${styles.matchBad}`}>
+                  <X size={13} aria-hidden="true" /> Passwords do not match
+                </span>
+              ))}
           </div>
 
           <button type="submit" disabled={isLoading} className={styles.submitBtn}>
             {isLoading ? (
-              <span>Creating account...</span>
+              <span>Creating identity...</span>
             ) : (
               <>
-                <UserPlus size={16} />
+                <UserPlus size={16} aria-hidden="true" />
                 <span>Create MINDSPACE Account</span>
               </>
             )}
@@ -238,7 +338,7 @@ export const SignupView: React.FC = () => {
 
         <div className={styles.divider}>
           <span className={styles.dividerLine} />
-          <span>OR</span>
+          <span>or</span>
           <span className={styles.dividerLine} />
         </div>
 
@@ -248,7 +348,7 @@ export const SignupView: React.FC = () => {
           disabled={isLoading}
           className={styles.oauthBtn}
         >
-          <Sparkles size={16} style={{ color: 'var(--accent-cyan)' }} />
+          <Sparkles size={16} style={{ color: 'var(--accent-cyan)' }} aria-hidden="true" />
           <span>Sign up with Google</span>
         </button>
 

@@ -3,8 +3,9 @@ import { GlassCard } from '@/components/shared/Card';
 import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
 import { Progress } from '@/components/shared/Progress';
-import { MissionData, TaskItem, MilestoneItem } from '../types';
-import { Target, CheckCircle2, Clock, RotateCcw, Award, ChevronDown, ChevronUp, FileText } from 'lucide-react';
+import { Accordion } from '@/components/shared/Accordion';
+import { MissionData, TaskItem } from '../types';
+import { RotateCcw, Award, FileText, CheckCircle2, Target } from 'lucide-react';
 
 export interface MissionDashboardViewProps {
   mission: MissionData;
@@ -37,13 +38,15 @@ export const MissionDashboardView: React.FC<MissionDashboardViewProps> = ({
   const totalMilestonesCount = mission.milestones.length;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* Overall Mission Progress Dashboard Header */}
-      <GlassCard>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {/* ───────────────────────────────────────────────────────────── */}
+      {/* TOP MISSION PROGRESS HEADER                                    */}
+      {/* ───────────────────────────────────────────────────────────── */}
+      <GlassCard style={{ borderLeft: '4px solid var(--accent-cyan)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <Badge variant="cyan">SINGULAR MISSION ROADMAP</Badge>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '4px' }}>
+            <Badge variant="cyan">MISSION ROADMAP</Badge>
+            <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '4px' }}>
               {mission.missionTitle}
             </h2>
             <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
@@ -51,81 +54,54 @@ export const MissionDashboardView: React.FC<MissionDashboardViewProps> = ({
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <Button variant="secondary" size="sm" onClick={onRestartNewGoal} icon={<RotateCcw size={14} />}>
-              Create New Goal
+              New Goal
             </Button>
             <Button variant="primary" size="sm" onClick={onFinishMission} icon={<Award size={14} />}>
-              Finish & Save Progress
+              Save Progress
             </Button>
           </div>
         </div>
 
-        {/* Deterministic Progress Bars */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {/* Progress Bar & Telemetry */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <Progress value={progressPercentage} label="Overall Mission Completion" />
-
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-            <span>Tasks Completed: {completedTasksCount} / {totalTasksCount}</span>
-            <span>Milestones Unlocked: {completedMilestonesCount} / {totalMilestonesCount}</span>
+            <span>Tasks Done: {completedTasksCount} / {totalTasksCount}</span>
+            <span>Milestones: {completedMilestonesCount} / {totalMilestonesCount}</span>
             <span style={{ fontWeight: 700, color: 'var(--accent-cyan)' }}>{progressPercentage}% Complete</span>
           </div>
         </div>
       </GlassCard>
 
-      {/* Milestones & Tasks Checklist */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-          Mission Milestones & Task Trajectory
-        </h3>
+      {/* ───────────────────────────────────────────────────────────── */}
+      {/* MILESTONE PHASES (Phase 1 expanded, Phases 2-4 collapsed)      */}
+      {/* ───────────────────────────────────────────────────────────── */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+          Execution Milestones & Task Trajectory
+        </div>
 
         {mission.milestones.map((milestone) => {
           const msCompletedTasks = milestone.tasks.filter((t) => t.isCompleted).length;
           const isMilestoneDone = msCompletedTasks === milestone.tasks.length && milestone.tasks.length > 0;
+          const isFirstMilestone = milestone.order === 1;
 
           return (
-            <GlassCard
+            <Accordion
               key={milestone.id}
-              style={{
-                borderColor: isMilestoneDone ? 'rgba(16, 185, 129, 0.4)' : 'var(--border-subtle)',
-              }}
-            >
-              {/* Milestone Header */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div
-                    style={{
-                      width: '28px',
-                      height: '28px',
-                      borderRadius: '50%',
-                      background: isMilestoneDone ? 'rgba(16, 185, 129, 0.2)' : 'rgba(56, 189, 248, 0.15)',
-                      color: isMilestoneDone ? 'var(--accent-emerald)' : 'var(--accent-cyan)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '0.8125rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {milestone.order}
-                  </div>
-                  <div>
-                    <h4 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                      {milestone.title}
-                    </h4>
-                    <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-                      {milestone.description}
-                    </p>
-                  </div>
-                </div>
-
+              defaultExpanded={isFirstMilestone || isMilestoneDone}
+              title={milestone.title}
+              subtitle={milestone.description}
+              badge={
                 <Badge variant={isMilestoneDone ? 'emerald' : 'cyan'}>
-                  {msCompletedTasks} / {milestone.tasks.length} Tasks Done
+                  {msCompletedTasks}/{milestone.tasks.length} Done
                 </Badge>
-              </div>
-
-              {/* Tasks Checklist */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
+              }
+            >
+              {/* Compact Task Checklist */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' }}>
                 {milestone.tasks.map((task) => {
                   const isActive = activeTaskId === task.id;
 
@@ -136,23 +112,23 @@ export const MissionDashboardView: React.FC<MissionDashboardViewProps> = ({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        padding: '12px 14px',
-                        background: isActive ? 'rgba(56, 189, 248, 0.08)' : 'var(--bg-tertiary)',
+                        padding: '10px 14px',
+                        background: isActive ? 'rgba(56, 189, 248, 0.08)' : 'var(--bg-secondary)',
                         border: '1px solid',
                         borderColor: isActive ? 'var(--accent-cyan)' : 'var(--border-subtle)',
-                        borderRadius: 'var(--radius-md)',
+                        borderRadius: 'var(--radius-sm)',
                         transition: 'all var(--transition-fast)',
                       }}
                     >
                       <div
-                        style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, cursor: 'pointer' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, cursor: 'pointer' }}
                         onClick={() => onSelectTask(task.id)}
                       >
                         <input
                           type="checkbox"
                           checked={task.isCompleted}
                           onChange={() => onToggleTaskComplete(task.id)}
-                          style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--accent-cyan)' }}
+                          style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: 'var(--accent-cyan)' }}
                           onClick={(e) => e.stopPropagation()}
                         />
 
@@ -168,19 +144,19 @@ export const MissionDashboardView: React.FC<MissionDashboardViewProps> = ({
                             {task.title}
                           </div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                            {task.completionCriteria}
+                            Criteria: {task.completionCriteria}
                           </div>
                         </div>
                       </div>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginLeft: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '12px' }}>
                         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{task.estimatedEffort}</span>
                         <Button
                           variant={isActive ? 'primary' : 'secondary'}
                           size="sm"
                           onClick={() => onSelectTask(task.id)}
                         >
-                          {isActive ? 'Active Task' : 'Focus Task'}
+                          {isActive ? 'Active' : 'Focus'}
                         </Button>
                       </div>
                     </div>
@@ -188,20 +164,20 @@ export const MissionDashboardView: React.FC<MissionDashboardViewProps> = ({
                 })}
               </div>
 
-              {/* Milestone Reflection Note Input (Client-Side Only) */}
-              <div style={{ paddingTop: '12px', borderTop: '1px solid var(--border-subtle)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '6px' }}>
+              {/* Milestone Reflection Note Input */}
+              <div style={{ paddingTop: '10px', borderTop: '1px solid var(--border-subtle)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
                   <FileText size={12} />
                   <span>Milestone Reflection Notes (Optional)</span>
                 </div>
                 <input
                   type="text"
-                  placeholder="Record your takeaways or key learnings for this milestone..."
+                  placeholder="Record your key learnings or progress notes..."
                   value={milestone.reflection || ''}
                   onChange={(e) => onUpdateReflection(milestone.id, e.target.value)}
                   style={{
                     width: '100%',
-                    background: 'var(--bg-secondary)',
+                    background: 'var(--bg-tertiary)',
                     border: '1px solid var(--border-subtle)',
                     borderRadius: 'var(--radius-sm)',
                     padding: '8px 12px',
@@ -211,7 +187,7 @@ export const MissionDashboardView: React.FC<MissionDashboardViewProps> = ({
                   }}
                 />
               </div>
-            </GlassCard>
+            </Accordion>
           );
         })}
       </div>

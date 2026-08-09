@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { ExperienceContract } from '@/types/framework';
-import { ScenarioAnalysisResponse, WhatIfSessionSummary } from './types';
+import { ScenarioAnalysisResponse } from './types';
 import { WHAT_IF_PROMPT } from './prompts';
 import { validateScenarioAnalysisResponse } from './validator';
 import { ScenarioInputForm } from './components/ScenarioInputForm';
@@ -25,13 +25,23 @@ export const WhatIfView: React.FC<WhatIfViewProps> = ({ experience }) => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  const requestIdRef = useRef<number>(0);
+
   const executeScenarioFetch = useCallback(
     async (targetScenario: string, targetContext?: string, branchId?: string) => {
       const cleanScenario = targetScenario.trim();
       if (!cleanScenario) return;
 
-      setIsLoading(true);
+      const currentRequestId = ++requestIdRef.current;
+
+      // 1. Immediately clear previous result and error
+      setCurrentAnalysis(null);
       setError(null);
+      setIsLoading(true);
+
+      // 2. Synchronize current input parameters
+      setScenario(cleanScenario);
+      setContext(targetContext || '');
 
       const response = await aiService.executeStructuredTask(
         {
@@ -42,12 +52,13 @@ export const WhatIfView: React.FC<WhatIfViewProps> = ({ experience }) => {
         validateScenarioAnalysisResponse
       );
 
+      // 3. Ignore response if a newer request was initiated
+      if (currentRequestId !== requestIdRef.current) return;
+
       setIsLoading(false);
 
       if (response.success && response.data) {
         setCurrentAnalysis(response.data);
-        setScenario(cleanScenario);
-        setContext(targetContext || '');
 
         if (branchId) {
           setExploredBranchIds((prev) => new Set([...prev, branchId]));
@@ -61,6 +72,7 @@ export const WhatIfView: React.FC<WhatIfViewProps> = ({ experience }) => {
           action: `Simulated hypothetical scenario: '${cleanScenario.slice(0, 45)}...' (${branchId ? `Explored Branch ${branchId}` : 'Root Scenario'})`,
         });
       } else {
+        setCurrentAnalysis(null);
         setError(response.error?.message || 'Failed to simulate scenario consequences. Please try again.');
       }
     },

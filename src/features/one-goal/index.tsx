@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { ExperienceContract } from '@/types/framework';
 import { MissionData, MilestoneItem, TaskItem } from './types';
 import { ONE_GOAL_PROMPT } from './prompts';
@@ -29,14 +29,26 @@ export const OneGoalView: React.FC<OneGoalViewProps> = ({ experience }) => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  const requestIdRef = useRef<number>(0);
+
   const executeMissionFetch = useCallback(
     async (inputGoal: string, inputWhy?: string, inputTimeframe?: string, inputConstraints?: string) => {
       const cleanGoal = inputGoal.trim();
       if (!cleanGoal) return;
 
-      setIsLoading(true);
-      setError(null);
+      const currentRequestId = ++requestIdRef.current;
+
+      // 1. Immediately clear previous mission result and error
       setCurrentMission(null);
+      setActiveTaskId('');
+      setError(null);
+      setIsLoading(true);
+
+      // 2. Synchronize current input parameters
+      setGoal(cleanGoal);
+      setWhy(inputWhy || '');
+      setTimeframe(inputTimeframe || '');
+      setConstraints(inputConstraints || '');
 
       const response = await aiService.executeStructuredTask(
         {
@@ -52,15 +64,13 @@ export const OneGoalView: React.FC<OneGoalViewProps> = ({ experience }) => {
         validateMissionDataResponse
       );
 
+      // 3. Ignore response if a newer request was initiated
+      if (currentRequestId !== requestIdRef.current) return;
+
       setIsLoading(false);
 
       if (response.success && response.data) {
         setCurrentMission(response.data);
-        setGoal(cleanGoal);
-        setWhy(inputWhy || '');
-        setTimeframe(inputTimeframe || '');
-        setConstraints(inputConstraints || '');
-
         const firstTaskId = response.data.milestones[0]?.tasks[0]?.id || '';
         setActiveTaskId(firstTaskId);
 
@@ -72,6 +82,7 @@ export const OneGoalView: React.FC<OneGoalViewProps> = ({ experience }) => {
           action: `Generated mission roadmap for goal: '${cleanGoal.slice(0, 45)}...'`,
         });
       } else {
+        setCurrentMission(null);
         setError(response.error?.message || 'Failed to generate mission roadmap. Please try again.');
       }
     },

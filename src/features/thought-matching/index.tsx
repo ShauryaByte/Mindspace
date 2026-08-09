@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { ExperienceContract } from '@/types/framework';
 import { ThoughtComparisonResponse } from './types';
 import { THOUGHT_MATCHING_PROMPT } from './prompts';
@@ -26,14 +26,26 @@ export const ThoughtMatchingView: React.FC<ThoughtMatchingViewProps> = ({ experi
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  const requestIdRef = useRef<number>(0);
+
   const executeComparisonFetch = useCallback(
     async (inputA: string, ctxA?: string, inputB?: string, ctxB?: string) => {
       const cleanA = inputA.trim();
       const cleanB = (inputB || '').trim();
       if (!cleanA || !cleanB) return;
 
-      setIsLoading(true);
+      const currentRequestId = ++requestIdRef.current;
+
+      // 1. Immediately clear previous result and error
+      setCurrentComparison(null);
       setError(null);
+      setIsLoading(true);
+
+      // 2. Synchronize current input parameters
+      setThoughtA(cleanA);
+      setContextA(ctxA || '');
+      setThoughtB(cleanB);
+      setContextB(ctxB || '');
 
       const response = await aiService.executeStructuredTask(
         {
@@ -44,14 +56,13 @@ export const ThoughtMatchingView: React.FC<ThoughtMatchingViewProps> = ({ experi
         validateThoughtComparisonResponse
       );
 
+      // 3. Ignore response if a newer request was initiated
+      if (currentRequestId !== requestIdRef.current) return;
+
       setIsLoading(false);
 
       if (response.success && response.data) {
         setCurrentComparison(response.data);
-        setThoughtA(cleanA);
-        setContextA(ctxA || '');
-        setThoughtB(cleanB);
-        setContextB(ctxB || '');
 
         // Record History Entry via shared HistoryService
         historyService.recordHistoryEntry({
@@ -61,6 +72,7 @@ export const ThoughtMatchingView: React.FC<ThoughtMatchingViewProps> = ({ experi
           action: `Compared ideas: '${cleanA.slice(0, 30)}...' vs '${cleanB.slice(0, 30)}...' (${response.data.relationshipCategory})`,
         });
       } else {
+        setCurrentComparison(null);
         setError(response.error?.message || 'Failed to compare thoughts. Please try again.');
       }
     },

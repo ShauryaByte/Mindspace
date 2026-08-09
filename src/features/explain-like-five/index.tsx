@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { ExperienceContract } from '@/types/framework';
 import { ComplexityLevel, ExplanationResponseData } from './types';
 import { EXPLAIN_CONCEPT_PROMPT } from './prompts';
@@ -25,13 +25,23 @@ export const ExplainLikeFiveView: React.FC<ExplainLikeFiveViewProps> = ({ experi
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  const requestIdRef = useRef<number>(0);
+
   const executeExplanationFetch = useCallback(
     async (targetTopic: string, targetLevel: ComplexityLevel) => {
       const cleanTopic = targetTopic.trim();
       if (!cleanTopic) return;
 
-      setIsLoading(true);
+      const currentRequestId = ++requestIdRef.current;
+
+      // 1. Immediately clear previous result and error
+      setCurrentExplanation(null);
       setError(null);
+      setIsLoading(true);
+
+      // 2. Synchronize current input parameters
+      setTopic(cleanTopic);
+      setSelectedLevel(targetLevel);
 
       const response = await aiService.executeStructuredTask(
         {
@@ -42,12 +52,13 @@ export const ExplainLikeFiveView: React.FC<ExplainLikeFiveViewProps> = ({ experi
         validateExplanationResponse
       );
 
+      // 3. Ignore response if a newer request was initiated
+      if (currentRequestId !== requestIdRef.current) return;
+
       setIsLoading(false);
 
       if (response.success && response.data) {
         setCurrentExplanation(response.data);
-        setTopic(cleanTopic);
-        setSelectedLevel(targetLevel);
 
         // Record History Entry via shared HistoryService
         historyService.recordHistoryEntry({
@@ -57,6 +68,7 @@ export const ExplainLikeFiveView: React.FC<ExplainLikeFiveViewProps> = ({ experi
           action: `Generated explanation for '${cleanTopic}' at ${targetLevel} level`,
         });
       } else {
+        setCurrentExplanation(null);
         setError(response.error?.message || 'Failed to generate explanation. Please try again.');
       }
     },
@@ -65,7 +77,6 @@ export const ExplainLikeFiveView: React.FC<ExplainLikeFiveViewProps> = ({ experi
 
   const handleLevelChange = (level: ComplexityLevel) => {
     setSelectedLevel(level);
-    // Explicit cost protection: Level selection updates UI state without triggering AI network request!
   };
 
   const handleFormSubmit = (inputTopic: string, level: ComplexityLevel) => {

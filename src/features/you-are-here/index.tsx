@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ExperienceContract } from '@/types/framework';
 import { LocationInfo, WeatherInfo, ContextSynthesisData } from './types';
 import { locationService } from './services/locationService';
@@ -13,7 +13,6 @@ import { ExperienceContainer } from '@/components/framework/ExperienceContainer'
 import { ExperienceHeader } from '@/components/framework/ExperienceHeader';
 import { LoadingState, ErrorState } from '@/components/shared/StateDisplays';
 import { GlassCard } from '@/components/shared/Card';
-import { Badge } from '@/components/shared/Badge';
 import { Sparkles } from 'lucide-react';
 
 export interface YouAreHereViewProps {
@@ -32,6 +31,8 @@ export const YouAreHereView: React.FC<YouAreHereViewProps> = ({ experience }) =>
   const [isLoadingAi, setIsLoadingAi] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  const aiRequestIdRef = useRef<number>(0);
+
   const executeLocationLookup = useCallback(
     async (targetCity: string) => {
       const clean = targetCity.trim();
@@ -39,6 +40,7 @@ export const YouAreHereView: React.FC<YouAreHereViewProps> = ({ experience }) =>
 
       setIsLoading(true);
       setError(null);
+      setAiSynthesis(null); // Clear previous synthesis on location change
 
       try {
         const loc = await locationService.fetchLocationByCity(clean);
@@ -78,6 +80,7 @@ export const YouAreHereView: React.FC<YouAreHereViewProps> = ({ experience }) =>
 
     setIsLoading(true);
     setError(null);
+    setAiSynthesis(null);
 
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
@@ -114,6 +117,10 @@ export const YouAreHereView: React.FC<YouAreHereViewProps> = ({ experience }) =>
   const handleRequestAiSynthesis = async () => {
     if (!location) return;
 
+    const currentRequestId = ++aiRequestIdRef.current;
+
+    // Clear previous AI synthesis and activate loading
+    setAiSynthesis(null);
     setIsLoadingAi(true);
 
     const response = await aiService.executeStructuredTask(
@@ -130,10 +137,14 @@ export const YouAreHereView: React.FC<YouAreHereViewProps> = ({ experience }) =>
       (data: any) => data as ContextSynthesisData
     );
 
+    if (currentRequestId !== aiRequestIdRef.current) return;
+
     setIsLoadingAi(false);
 
     if (response.success && response.data) {
       setAiSynthesis(response.data);
+    } else {
+      setAiSynthesis(null);
     }
   };
 
@@ -181,13 +192,16 @@ export const YouAreHereView: React.FC<YouAreHereViewProps> = ({ experience }) =>
             location={location}
             weather={weather}
             userGoal={userGoal}
-            onUpdateUserGoal={(goal) => setUserGoal(goal)}
+            onUpdateUserGoal={(goal) => {
+              setUserGoal(goal);
+              setAiSynthesis(null); // Clear old synthesis if user modifies goal
+            }}
             onRequestAiSynthesis={handleRequestAiSynthesis}
             isLoadingAi={isLoadingAi}
           />
 
           {/* Optional AI Synthesis Output */}
-          {aiSynthesis && (
+          {aiSynthesis && !isLoadingAi && (
             <GlassCard style={{ background: 'rgba(168, 85, 247, 0.05)', borderColor: 'var(--border-accent)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent-violet)', textTransform: 'uppercase', marginBottom: '8px' }}>
                 <Sparkles size={16} />

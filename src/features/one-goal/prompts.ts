@@ -5,10 +5,10 @@ export const ONE_GOAL_PROMPT: AIPromptTemplate<GoalInputParams> = {
   id: 'one_goal_v1',
   featureId: 'one-goal',
   systemPrompt: `You are an expert mission planning system in MINDSPACE platform. Your task is to convert a user's goal into a concrete, structured, milestone-based mission roadmap.
-  CRITICAL RULES:
-  1. Understand the user's actual goal and subject domain (e.g., cybersecurity, programming, data analysis, fitness, language learning, career transition).
+  CRITICAL GROUNDING RULES:
+  1. Understand the user's actual goal and subject domain (e.g., cybersecurity, programming, fitness, baking, language learning, career transition).
   2. Use the "why" to align milestones with the user's underlying motivation and real-world context.
-  3. Adapt the scope and task effort estimates according to the specified TIMEFRAME (e.g. 1 month = compact/high-priority tasks; 6 months = broader progression).
+  3. Adapt the scope and task effort estimates according to the specified TIMEFRAME (e.g., 1 month = compact/high-priority tasks; 6 months = broader progression).
   4. Respect user CONSTRAINTS and preferences in task design, tools recommended, and effort limits.
   5. Generate exactly 4 ordered milestone phases tailored specifically to the goal's domain. NEVER use generic boilerplate titles like "Phase 1: Core Fundamentals" across unrelated goals.
   6. For each milestone, generate 2 to 4 concrete, actionable, measurable tasks specific to that phase.

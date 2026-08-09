@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { ExperienceContract } from '@/types/framework';
 import { ThoughtAnalysisResponse } from './types';
 import { THOUGHT_JUDGMENT_PROMPT } from './prompts';
@@ -24,13 +24,23 @@ export const ThoughtJudgmentView: React.FC<ThoughtJudgmentViewProps> = ({ experi
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  const requestIdRef = useRef<number>(0);
+
   const executeAnalysisFetch = useCallback(
     async (targetThought: string, targetContext?: string, isStressTest = false) => {
       const cleanThought = targetThought.trim();
       if (!cleanThought) return;
 
-      setIsLoading(true);
+      const currentRequestId = ++requestIdRef.current;
+
+      // 1. Immediately clear previous result and error
+      setCurrentAnalysis(null);
       setError(null);
+      setIsLoading(true);
+
+      // 2. Synchronize current input parameters
+      setThought(cleanThought);
+      setContext(targetContext || '');
 
       const response = await aiService.executeStructuredTask(
         {
@@ -41,12 +51,13 @@ export const ThoughtJudgmentView: React.FC<ThoughtJudgmentViewProps> = ({ experi
         validateThoughtAnalysisResponse
       );
 
+      // 3. Ignore response if a newer request was initiated
+      if (currentRequestId !== requestIdRef.current) return;
+
       setIsLoading(false);
 
       if (response.success && response.data) {
         setCurrentAnalysis(response.data);
-        setThought(cleanThought);
-        setContext(targetContext || '');
 
         // Record History Entry via shared HistoryService
         historyService.recordHistoryEntry({
@@ -56,6 +67,7 @@ export const ThoughtJudgmentView: React.FC<ThoughtJudgmentViewProps> = ({ experi
           action: `Evaluated thought: '${cleanThought.slice(0, 45)}...' (${isStressTest ? 'Stress Test' : 'Standard Analysis'})`,
         });
       } else {
+        setCurrentAnalysis(null);
         setError(response.error?.message || 'Failed to analyze reasoning. Please try again.');
       }
     },

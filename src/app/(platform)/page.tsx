@@ -8,258 +8,207 @@ import { GlassCard } from '@/components/shared/Card';
 import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
 import {
-  Search,
-  Compass,
   Brain,
-  Zap,
-  Hammer,
+  GitBranch,
   GraduationCap,
-  Layers,
-  Cpu,
-  Database,
+  Search,
+  Target,
+  Zap,
   ArrowRight,
-  CheckCircle2,
-  Lock,
+  Sparkles,
+  Compass,
+  Hammer,
+  Shield,
+  Layers,
 } from 'lucide-react';
 import styles from './page.module.css';
 
 export default function DashboardPage() {
-  const categories = [
+  // Primary Featured Interactive Tools (Direct 1-Click Launch)
+  const featuredTools = [
     {
-      title: 'INVESTIGATE',
-      icon: Search,
-      badge: '2 Active Experiences',
-      description: 'Deductive reasoning, web research, SOC log forensics, and digital investigation challenges.',
-      href: '/investigate',
-      accentClassName: styles.domainCardInvestigate,
-      badgeVariant: 'cyan' as const,
-      modules: [
-        { name: 'Internet Detective', route: '/investigate/internet-detective', isAvailable: true },
-        { name: 'Cyber Escape / SOC Logs', route: '/investigate/cyber-escape', isAvailable: true },
-      ],
-    },
-    {
-      title: 'EXPLORE',
-      icon: Compass,
-      badge: '3 Active Experiences',
-      description: 'Deep-dive rabbit holes, historical web archives, and spatial self-orienting simulations.',
-      href: '/explore',
-      accentClassName: styles.domainCardExplore,
-      badgeVariant: 'cyan' as const,
-      modules: [
-        { name: 'Rabbit Hole', route: '/explore/rabbit-hole', isAvailable: true },
-        { name: 'Website Time Machine', route: '/explore/website-time-machine', isAvailable: true },
-        { name: 'The You Are Here', route: '/explore/you-are-here', isAvailable: true },
-      ],
-    },
-    {
-      title: 'THINK',
+      title: 'Thought Judgment',
+      domain: 'THINK',
+      badge: 'Reasoning Audit',
+      description: 'Audit argument logic, isolate underlying assumptions, and extract steelman counterarguments.',
+      href: '/think/thought-judgment',
       icon: Brain,
-      badge: '3 Active, 1 Planned',
-      description: 'Digital twins, thought judgment, idea comparison, and counterfactual simulation.',
-      href: '/think',
-      accentClassName: styles.domainCardThink,
       badgeVariant: 'violet' as const,
-      modules: [
-        { name: 'Thought Judgment', route: '/think/thought-judgment', isAvailable: true },
-        { name: 'What If?', route: '/think/what-if', isAvailable: true },
-        { name: 'Thought Matching', route: '/think/thought-matching', isAvailable: true },
-        { name: 'Digital Twin', route: '/think/digital-twin', isAvailable: false },
-      ],
+      tag: 'AI Reasoning Tool',
     },
     {
-      title: 'TEST',
-      icon: Zap,
-      badge: '1 Active Experience',
-      description: 'Cognitive speed, reaction benchmark, and mental precision measurement.',
-      href: '/test',
-      accentClassName: styles.domainCardTest,
+      title: 'What If?',
+      domain: 'THINK',
+      badge: 'Scenario Simulator',
+      description: 'Explore counterfactual hypothetical scenarios with an interactive SVG consequence map.',
+      href: '/think/what-if',
+      icon: GitBranch,
       badgeVariant: 'cyan' as const,
-      modules: [
-        { name: 'Human Benchmark', route: '/test/human-benchmark', isAvailable: true },
-      ],
+      tag: 'Interactive Canvas',
     },
     {
-      title: 'BUILD',
-      icon: Hammer,
-      badge: '1 Active Experience',
-      description: 'Focused execution, long-term personal trajectory, and single-goal progression.',
-      href: '/build',
-      accentClassName: styles.domainCardBuild,
-      badgeVariant: 'amber' as const,
-      modules: [
-        { name: 'One Goal', route: '/build/one-goal', isAvailable: true },
-      ],
-    },
-    {
-      title: 'LEARN',
+      title: "Explain It Like I'm Five",
+      domain: 'LEARN',
+      badge: 'First Principles',
+      description: 'Deconstruct complex technical or scientific topics across 5 progressive levels of simplicity.',
+      href: '/learn/explain-like-five',
       icon: GraduationCap,
-      badge: '1 Active Experience',
-      description: 'First-principles mental models and multi-level simplified explanations.',
-      href: '/learn',
-      accentClassName: styles.domainCardLearn,
       badgeVariant: 'emerald' as const,
-      modules: [
-        { name: 'Explain It Like I\'m Five', route: '/learn/explain-like-five', isAvailable: true },
-      ],
+      tag: 'Concept Learning',
     },
+    {
+      title: 'Internet Detective',
+      domain: 'INVESTIGATE',
+      badge: 'OSINT Forensics',
+      description: 'Conduct OSINT threat intelligence investigations with structured evidence notebooks.',
+      href: '/investigate/internet-detective',
+      icon: Search,
+      badgeVariant: 'cyan' as const,
+      tag: 'Cyber Investigation',
+    },
+    {
+      title: 'One Goal',
+      domain: 'BUILD',
+      badge: 'Execution Trajectory',
+      description: 'Turn a singular objective into an actionable 4-phase milestone execution roadmap.',
+      href: '/build/one-goal',
+      icon: Target,
+      badgeVariant: 'amber' as const,
+      tag: 'Execution Focus',
+    },
+    {
+      title: 'Human Benchmark',
+      domain: 'TEST',
+      badge: 'Cognitive Speed',
+      description: 'Benchmark millisecond reaction speed, working memory matrix, and typing precision.',
+      href: '/test/human-benchmark',
+      icon: Zap,
+      badgeVariant: 'cyan' as const,
+      tag: 'Precision Test',
+    },
+  ];
+
+  // 6 Domain Exploration Categories
+  const domainCategories = [
+    { title: 'THINK', href: '/think', desc: 'Thought Judgment, What If?, Thought Matching', icon: Brain, badge: '3 Tools' },
+    { title: 'INVESTIGATE', href: '/investigate', desc: 'Internet Detective, Cyber Escape / SOC Logs', icon: Shield, badge: '2 Tools' },
+    { title: 'EXPLORE', href: '/explore', desc: 'The You Are Here, Rabbit Hole, Website Time Machine', icon: Compass, badge: '3 Tools' },
+    { title: 'LEARN', href: '/learn', desc: "Explain It Like I'm Five concept stepper", icon: GraduationCap, badge: '1 Tool' },
+    { title: 'BUILD', href: '/build', desc: 'One Goal mission execution roadmap', icon: Hammer, badge: '1 Tool' },
+    { title: 'TEST', href: '/test', desc: 'Human Benchmark cognitive precision metrics', icon: Zap, badge: '1 Tool' },
   ];
 
   return (
     <Container className={styles.page}>
+      {/* ───────────────────────────────────────────────────────────── */}
+      {/* HERO SECTION — Clear 10-Second Concept Communication           */}
+      {/* ───────────────────────────────────────────────────────────── */}
       <section className={styles.hero} aria-labelledby="dashboard-title">
         <div className={styles.heroHeader}>
           <div>
             <div className={styles.heroEyebrow}>
               <span className={styles.heroEyebrowLine} />
-              CENTRAL PLATFORM HUB
+              INTERACTIVE THINKING PLATFORM
             </div>
             <h1 id="dashboard-title" className={styles.heroTitle}>
-              Central Platform Hub
+              Instruments for Reasoning, Curiosity &amp; Investigation
             </h1>
             <p className={styles.heroSubtitle}>
-              MINDSPACE - Modular interactive platform designed for curiosity, investigation, reasoning, and self-discovery.
+              MINDSPACE is a platform of interactive thinking tools, logical reasoning instruments, and investigation challenges designed to test, structure, and deepen your thinking.
             </p>
           </div>
-          <Badge variant="cyan">11 Experiences Active</Badge>
-        </div>
-
-        <div className={styles.heroMeta}>
-          <div className={clsx(styles.heroPanel, styles.heroPanelAccent)}>
-            <div className={styles.heroPanelLabel}>
-              <Layers size={15} />
-              Active Experience Landscape
-            </div>
-            <div className={styles.heroPanelValue}>11 Active / 1 Planned</div>
-            <p className={styles.heroPanelText}>
-              A curated network of isolated modules spanning investigation, exploration, cognition,
-              measurement, execution, and learning. <span className={styles.heroPanelStrong}>Digital Twin remains intentionally planned.</span>
-            </p>
-          </div>
-
-          <div className={clsx(styles.heroPanel, styles.heroStats)}>
-            <div>
-              <div className={styles.heroStatsLabel}>Current Focus</div>
-              <div className={styles.heroStatsValue}>6 Domains</div>
-            </div>
-            <p className={styles.heroStatsFootnote}>
-              Each domain acts like a distinct instrument inside the platform, with routes and module behavior unchanged.
-            </p>
-          </div>
+          <Badge variant="cyan">11 Active Tools</Badge>
         </div>
       </section>
 
-      <section className={styles.statusGrid} aria-label="Platform status overview">
-        <GlassCard className={clsx(styles.statusCard, styles.statusCardBlue, styles.statusCardStrong)}>
-          <div className={styles.statusCardContent}>
-            <div className={styles.statusHeader}>
-              <div className={styles.statusLabel}>
-                <span className={styles.statusIcon}>
-                  <Layers size={20} style={{ color: 'var(--accent-cyan)' }} />
-                </span>
-                EXPERIENCE STATUS
-              </div>
-              <span className={styles.statusSignal} aria-hidden="true" />
-            </div>
-            <div className={styles.statusValue}>11 Active / 1 Planned</div>
-            <div className={styles.statusText}>Isolated feature modules operational</div>
-          </div>
-        </GlassCard>
-
-        <GlassCard className={clsx(styles.statusCard, styles.statusCardViolet)}>
-          <div className={styles.statusCardContent}>
-            <div className={styles.statusHeader}>
-              <div className={styles.statusLabel}>
-                <span className={styles.statusIcon}>
-                  <Cpu size={20} style={{ color: 'var(--accent-violet)' }} />
-                </span>
-                AI SERVICE LAYER
-              </div>
-            </div>
-            <div className={styles.statusValue}>Active &amp; Operational</div>
-            <div className={styles.statusText}>Server-side prompt &amp; model boundary</div>
-          </div>
-        </GlassCard>
-
-        <GlassCard className={clsx(styles.statusCard, styles.statusCardEmerald)}>
-          <div className={styles.statusCardContent}>
-            <div className={styles.statusHeader}>
-              <div className={styles.statusLabel}>
-                <span className={styles.statusIcon}>
-                  <Database size={20} style={{ color: 'var(--accent-emerald)' }} />
-                </span>
-                DATA &amp; HISTORY
-              </div>
-            </div>
-            <div className={styles.statusValue}>Session Audit Log</div>
-            <div className={styles.statusText}>Completed investigations logged to history</div>
-          </div>
-        </GlassCard>
-      </section>
-
-      <section aria-labelledby="experience-domains-title">
+      {/* ───────────────────────────────────────────────────────────── */}
+      {/* FEATURED INSTRUMENTS — Direct 1-Click Launch                    */}
+      {/* ───────────────────────────────────────────────────────────── */}
+      <section aria-labelledby="featured-instruments-title">
         <div className={styles.sectionHeadingRow}>
-          <h2 id="experience-domains-title" className={styles.sectionHeading}>
-            Experience Domains
-          </h2>
-          <p className={styles.sectionText}>
-            Six instruments, each tuned to a different mode of inquiry inside MINDSPACE.
-          </p>
+          <div>
+            <h2 id="featured-instruments-title" className={styles.sectionHeading}>
+              Featured Instruments
+            </h2>
+            <p className={styles.sectionText}>
+              Launch a thinking tool directly to start analyzing arguments, simulating scenarios, or testing precision.
+            </p>
+          </div>
         </div>
 
-        <div className={styles.domainGrid}>
-          {categories.map((cat, idx) => {
-            const Icon = cat.icon;
-
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px', marginTop: '16px' }}>
+          {featuredTools.map((tool, idx) => {
+            const Icon = tool.icon;
             return (
-              <GlassCard key={idx} hoverable className={clsx(styles.domainCard, cat.accentClassName)}>
+              <GlassCard key={idx} hoverable className={styles.domainCard}>
                 <div className={styles.domainCardContent}>
                   <div className={styles.domainHeader}>
-                    <div>
-                      <div className={styles.domainLabel}>
-                        <span className={styles.domainIcon}>
-                          <Icon size={19} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span className={styles.domainIcon}>
+                        <Icon size={20} />
+                      </span>
+                      <div>
+                        <span style={{ fontSize: '0.6875rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                          {tool.domain}
                         </span>
-                        {cat.title}
+                        <h3 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '2px' }}>
+                          {tool.title}
+                        </h3>
                       </div>
-                      <div className={styles.domainAccentLine} />
                     </div>
-                    <Badge variant={cat.badgeVariant}>{cat.badge}</Badge>
+                    <Badge variant={tool.badgeVariant}>{tool.badge}</Badge>
                   </div>
 
-                  <p className={styles.domainDescription}>{cat.description}</p>
+                  <p className={styles.domainDescription} style={{ minHeight: '3em', marginTop: '14px' }}>
+                    {tool.description}
+                  </p>
 
-                  <div className={styles.moduleSection}>
-                    <span className={styles.moduleLabel}>Domain Modules</span>
-                    <div className={styles.moduleList}>
-                      {cat.modules.map((module, moduleIndex) => (
-                        <Badge
-                          key={moduleIndex}
-                          variant={module.isAvailable ? 'emerald' : 'amber'}
-                          className={clsx(
-                            styles.moduleBadge,
-                            module.isAvailable ? styles.moduleBadgeActive : styles.moduleBadgePlanned
-                          )}
-                        >
-                          {module.isAvailable ? (
-                            <CheckCircle2 size={10} className={styles.moduleIcon} />
-                          ) : (
-                            <Lock size={10} className={styles.moduleIcon} />
-                          )}
-                          {module.name}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-
-                  <Link href={cat.href} style={{ textDecoration: 'none' }}>
-                    <Button variant="secondary" size="sm" className={styles.domainAction}>
-                      <span>Explore Domain Modules</span>
+                  <Link href={tool.href} style={{ textDecoration: 'none' }}>
+                    <Button variant="primary" size="sm" className={styles.domainAction}>
+                      <span>Launch {tool.title}</span>
                       <ArrowRight size={14} className={styles.domainActionArrow} />
                     </Button>
                   </Link>
                 </div>
               </GlassCard>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ───────────────────────────────────────────────────────────── */}
+      {/* DOMAIN DIRECTORY — Overview of All 6 Modular Domains          */}
+      {/* ───────────────────────────────────────────────────────────── */}
+      <section aria-labelledby="domain-directory-title" style={{ marginTop: '16px' }}>
+        <div className={styles.sectionHeadingRow}>
+          <div>
+            <h2 id="domain-directory-title" className={styles.sectionHeading}>
+              Domain Directory
+            </h2>
+            <p className={styles.sectionText}>
+              Explore the complete 6-domain landscape of specialized modules and instruments.
+            </p>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', marginTop: '16px' }}>
+          {domainCategories.map((cat, idx) => {
+            const Icon = cat.icon;
+            return (
+              <Link key={idx} href={cat.href} style={{ textDecoration: 'none' }}>
+                <GlassCard hoverable style={{ padding: '18px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <Icon size={18} style={{ color: 'var(--accent-cyan)' }} />
+                      <span style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--text-primary)' }}>{cat.title}</span>
+                    </div>
+                    <Badge variant="cyan">{cat.badge}</Badge>
+                  </div>
+                  <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    {cat.desc}
+                  </p>
+                </GlassCard>
+              </Link>
             );
           })}
         </div>

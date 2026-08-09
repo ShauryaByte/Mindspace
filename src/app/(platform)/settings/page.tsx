@@ -6,6 +6,7 @@ import { Container, PageHeader } from '@/components/shared/Container';
 import { GlassCard } from '@/components/shared/Card';
 import { Badge } from '@/components/shared/Badge';
 import { Moon, Cpu, CheckCircle2 } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
 import styles from './page.module.css';
 
 type ThemeId =
@@ -191,14 +192,59 @@ export default function SettingsPage() {
     () => 'obsidian'
   );
 
+  // Sync cloud theme preference if user is authenticated
+  useEffect(() => {
+    async function syncCloudTheme() {
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+
+        if (user) {
+          const { data } = await supabase
+            .from('user_settings')
+            .select('theme')
+            .eq('user_id', user.id)
+            .single();
+
+          if (data?.theme && isThemeId(data.theme) && data.theme !== selectedTheme) {
+            applyTheme(data.theme);
+            window.localStorage.setItem(THEME_STORAGE_KEY, data.theme);
+            window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+          }
+        }
+      } catch {
+        // Fallback to local theme safely
+      }
+    }
+
+    syncCloudTheme();
+  }, []);
+
   useEffect(() => {
     applyTheme(selectedTheme);
   }, [selectedTheme]);
 
-  const handleThemeSelect = (theme: ThemeId) => {
+  const handleThemeSelect = async (theme: ThemeId) => {
     applyTheme(theme);
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+
+    // Cloud sync in background
+    try {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await supabase
+          .from('user_settings')
+          .upsert({
+            user_id: user.id,
+            theme,
+            updated_at: new Date().toISOString(),
+          });
+      }
+    } catch {
+      // Local theme remains active if cloud sync fails
+    }
   };
 
   return (

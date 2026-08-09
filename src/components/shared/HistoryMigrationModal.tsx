@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { History, CloudUpload, ShieldCheck, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { cloudHistoryService } from '@/services/history/cloudHistoryService';
 import { HistoryEntry } from '@/types/platform';
 import styles from './HistoryMigrationModal.module.css';
 
@@ -50,22 +51,8 @@ export const HistoryMigrationModal: React.FC = () => {
       const rawHistory = localStorage.getItem(HISTORY_STORAGE_KEY);
       if (rawHistory) {
         const parsed: HistoryEntry[] = JSON.parse(rawHistory);
-        const supabase = createClient();
-        const { data: { user } } = await supabase.auth.getUser();
-
-        if (user && Array.isArray(parsed)) {
-          // Prepare clean cloud session rows
-          const rowsToInsert = parsed.map((entry) => ({
-            user_id: user.id,
-            experience_id: entry.experienceId,
-            experience_title: entry.experienceTitle,
-            action: entry.action,
-            input_data: entry.session?.input || {},
-            result_data: entry.session?.result || {},
-            created_at: entry.timestamp || new Date().toISOString(),
-          }));
-
-          await supabase.from('history_sessions').insert(rowsToInsert);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          await cloudHistoryService.importLocalSessions(parsed);
         }
       }
     } catch {

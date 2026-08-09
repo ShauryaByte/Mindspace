@@ -252,6 +252,59 @@ export const EXPERIENCE_REGISTRY: ExperienceContract[] = [
   },
 ];
 
+export interface DomainInfo {
+  domain: ExperienceDomain;
+  name: string;
+  tagline: string;
+  description: string;
+  iconName: string;
+}
+
+export const DOMAIN_METADATA: Record<ExperienceDomain, DomainInfo> = {
+  THINK: {
+    domain: 'THINK',
+    name: 'Think',
+    tagline: 'Cognitive Models & Analytical Reasoning',
+    description: 'Question ideas, evaluate logical fallacies, simulate counterfactual scenarios, and naturalize expression.',
+    iconName: 'Brain',
+  },
+  INVESTIGATE: {
+    domain: 'INVESTIGATE',
+    name: 'Investigate',
+    tagline: 'Digital OSINT & Forensic Log Analysis',
+    description: 'Follow evidence trails, inspect raw SOC telemetry signals, spot anomalies, and solve investigation challenges.',
+    iconName: 'Search',
+  },
+  EXPLORE: {
+    domain: 'EXPLORE',
+    name: 'Explore',
+    tagline: 'Knowledge Graphs & Perspective Trajectories',
+    description: 'Navigate branching node graphs, inspect web interface evolution, and orient yourself across cosmic/historical scales.',
+    iconName: 'Compass',
+  },
+  LEARN: {
+    domain: 'LEARN',
+    name: 'Learn',
+    tagline: 'Mental Models & First Principles',
+    description: 'Deconstruct complex technical topics into intuitive analogies, multi-tier breakdowns, and core mental models.',
+    iconName: 'GraduationCap',
+  },
+  BUILD: {
+    domain: 'BUILD',
+    name: 'Build',
+    tagline: 'Goal Execution Trajectories',
+    description: 'Deconstruct singular high-leverage objectives into daily focused actions, eliminate friction, and build momentum.',
+    iconName: 'Hammer',
+  },
+  TEST: {
+    domain: 'TEST',
+    name: 'Test',
+    tagline: 'Cognitive Benchmarks & Precision Metrics',
+    description: 'Measure reaction speed, visual spatial precision, verbal memory span, and focus endurance under pressure.',
+    iconName: 'Zap',
+  },
+};
+
 /**
  * Registry Lookup Helper Functions
  */
@@ -273,4 +326,12 @@ export function getExperiencesByDomain(domain: ExperienceDomain): ExperienceCont
 
 export function getExperiencesByStatus(status: ExperienceStatus): ExperienceContract[] {
   return EXPERIENCE_REGISTRY.filter((exp) => exp.status === status);
+}
+
+export function getDomainMetadata(domain: ExperienceDomain): DomainInfo {
+  return DOMAIN_METADATA[domain];
+}
+
+export function getAllDomainMetadata(): DomainInfo[] {
+  return Object.values(DOMAIN_METADATA);
 }

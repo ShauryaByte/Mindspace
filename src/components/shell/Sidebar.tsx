@@ -51,6 +51,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       section: 'Overview',
       items: [
         { label: 'Dashboard', href: '/', icon: LayoutDashboard },
+        { label: 'Overview', href: '/overview', icon: Compass },
         { label: 'History', href: '/history', icon: History },
       ],
     },
@@ -70,14 +71,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { label: 'User Profile', href: '/profile', icon: User },
         { label: 'Platform Settings', href: '/settings', icon: Settings },
-        {
-          label: 'About Developer',
-          icon: Sparkles,
-          onClick: () => {
-            if (onCloseMobile) onCloseMobile();
-            if (onOpenDeveloperModal) onOpenDeveloperModal();
-          },
-        },
+        { label: 'About MINDSPACE', href: '/about', icon: Sparkles },
       ],
     },
   ];

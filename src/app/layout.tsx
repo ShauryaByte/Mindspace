@@ -15,7 +15,7 @@ export default function RootLayout({
   const themeScript = `
     try {
       var theme = localStorage.getItem('the-lab-theme');
-      var validThemes = ['obsidian', 'cyberpunk', 'monokai'];
+      var validThemes = ['obsidian', 'cyberpunk', 'nebula', 'aurora', 'solaris', 'neon-noir', 'arctic', 'monokai', 'terminal', 'quantum'];
       document.documentElement.dataset.theme = validThemes.indexOf(theme) === -1 ? 'obsidian' : theme;
     } catch {
       document.documentElement.dataset.theme = 'obsidian';

@@ -157,15 +157,18 @@ function getStoredTheme(): ThemeId {
     return 'obsidian';
   }
 
-  const currentTheme = document.documentElement.dataset.theme ?? null;
-  const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-
-  if (isThemeId(currentTheme)) {
-    return currentTheme;
+  try {
+    const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (isThemeId(storedTheme)) {
+      return storedTheme;
+    }
+  } catch {
+    // LocalStorage unavailable or restricted
   }
 
-  if (isThemeId(storedTheme)) {
-    return storedTheme;
+  const currentTheme = document.documentElement.dataset.theme ?? null;
+  if (isThemeId(currentTheme)) {
+    return currentTheme;
   }
 
   return 'obsidian';

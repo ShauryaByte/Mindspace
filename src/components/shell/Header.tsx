@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
-import { usePathname } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Menu, ChevronRight } from 'lucide-react';
+import { Menu, ChevronRight, ChevronLeft } from 'lucide-react';
 import clsx from 'clsx';
 import styles from './Header.module.css';
 
@@ -13,20 +13,64 @@ export interface HeaderProps {
   menuButtonRef?: React.Ref<HTMLButtonElement>;
 }
 
+interface BreadcrumbSegment {
+  label: string;
+  href: string;
+}
+
+const getBreadcrumbSegments = (pathname: string): BreadcrumbSegment[] => {
+  if (pathname === '/') {
+    return [
+      { label: 'Platform', href: '/' },
+      { label: 'Dashboard', href: '/' },
+    ];
+  }
+
+  const parts = pathname.split('/').filter(Boolean);
+  const segments: BreadcrumbSegment[] = [{ label: 'Platform', href: '/' }];
+
+  let accumulatedPath = '';
+  parts.forEach((part) => {
+    accumulatedPath += `/${part}`;
+    const formatted = part
+      .split('-')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+    segments.push({ label: formatted, href: accumulatedPath });
+  });
+
+  return segments;
+};
+
 export const Header: React.FC<HeaderProps> = ({
   onToggleMobileSidebar,
   isMobileMenuOpen,
   menuButtonRef,
 }) => {
   const pathname = usePathname();
+  const router = useRouter();
 
-  const getPathSegments = () => {
-    if (pathname === '/') return ['Platform', 'Dashboard'];
-    const parts = pathname.split('/').filter(Boolean);
-    return ['Platform', ...parts.map((p) => p.charAt(0).toUpperCase() + p.slice(1))];
-  };
+  const [canGoBack, setCanGoBack] = useState<boolean>(false);
+  const [canGoForward, setCanGoForward] = useState<boolean>(false);
 
-  const segments = getPathSegments();
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const checkHistory = () => {
+      // Check if browser history stack has previous entries
+      setCanGoBack(window.history.length > 1);
+
+      // Check window.history state to determine if forward entry exists
+      const state = window.history.state;
+      setCanGoForward(Boolean(state && typeof state.idx === 'number' && state.idx < window.history.length - 1));
+    };
+
+    checkHistory();
+    window.addEventListener('popstate', checkHistory);
+    return () => window.removeEventListener('popstate', checkHistory);
+  }, [pathname]);
+
+  const segments = getBreadcrumbSegments(pathname);
   const lastIndex = segments.length - 1;
 
   return (
@@ -43,6 +87,30 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <Menu size={20} aria-hidden="true" />
         </button>
+
+        <div className={styles.navControls} aria-label="History navigation">
+          <button
+            type="button"
+            className={styles.navControlBtn}
+            onClick={() => router.back()}
+            disabled={!canGoBack}
+            aria-label="Go back"
+            title="Go back"
+          >
+            <ChevronLeft size={16} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={styles.navControlBtn}
+            onClick={() => router.forward()}
+            disabled={!canGoForward}
+            aria-label="Go forward"
+            title="Go forward"
+          >
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+
         <nav className={styles.breadcrumb} aria-label="Breadcrumb">
           {segments.map((segment, idx) => (
             <React.Fragment key={idx}>
@@ -53,14 +121,23 @@ export const Header: React.FC<HeaderProps> = ({
                   className={styles.breadcrumbChevron}
                 />
               )}
-              <span
-                className={clsx(
-                  idx === lastIndex ? styles.breadcrumbActive : styles.breadcrumbItem
-                )}
-                title={segment}
-              >
-                {segment}
-              </span>
+              {idx === lastIndex ? (
+                <span
+                  className={styles.breadcrumbActive}
+                  title={segment.label}
+                  aria-current="page"
+                >
+                  {segment.label}
+                </span>
+              ) : (
+                <Link
+                  href={segment.href}
+                  className={styles.breadcrumbLink}
+                  title={`Navigate to ${segment.label}`}
+                >
+                  {segment.label}
+                </Link>
+              )}
             </React.Fragment>
           ))}
         </nav>

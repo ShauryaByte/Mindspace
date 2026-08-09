@@ -51,9 +51,44 @@
 .leftSection {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
   overflow: hidden;
+}
+
+.navControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.navControlBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.navControlBtn:hover:not(:disabled) {
+  background: var(--surface-card-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.navControlBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  border-color: transparent;
+  color: var(--text-muted);
 }
 
 .breadcrumb {
@@ -67,10 +102,17 @@
   overflow: hidden;
 }
 
-.breadcrumbItem {
+.breadcrumbLink {
   color: var(--text-muted);
+  text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
+  transition: color var(--transition-fast);
+}
+
+.breadcrumbLink:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
 }
 
 .breadcrumbChevron {
@@ -90,13 +132,13 @@
 
 /* Narrow screens: preserve page identity, drop the trail */
 @media (max-width: 768px) {
-  .breadcrumbItem,
+  .breadcrumbLink,
   .breadcrumbChevron {
     display: none;
   }
 
   .breadcrumbActive {
-    max-width: 58vw;
+    max-width: 44vw;
     font-size: 0.8125rem;
   }
 }

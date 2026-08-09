@@ -443,6 +443,7 @@
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015)),
     rgba(20, 26, 38, 0.86);
+  color: var(--text-primary);
 }
 
 .domainAction:hover:not(:disabled) {
@@ -450,6 +451,7 @@
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)),
     color-mix(in srgb, var(--card-accent) 6%, rgba(20, 26, 38, 0.92));
+  color: var(--text-primary);
 }
 
 .domainActionArrow {

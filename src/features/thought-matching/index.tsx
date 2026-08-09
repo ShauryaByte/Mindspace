@@ -19,9 +19,9 @@ export interface ThoughtMatchingViewProps {
 
 export const ThoughtMatchingView: React.FC<ThoughtMatchingViewProps> = ({ experience }) => {
   const [thoughtA, setThoughtA] = useState<string>('Remote work improves employee productivity because individuals can control their environment and deep focus blocks.');
-  const [contextA, setContextA] = useState<string>('Focusing on individual contributor software engineering roles.');
+  const [contextA, setContextA] = useState<string>('');
   const [thoughtB, setThoughtB] = useState<string>('Remote work reduces overall productivity because employees lack physical accountability and spontaneous collaboration.');
-  const [contextB, setContextB] = useState<string>('Focusing on team-wide creative and administrative alignment.');
+  const [contextB, setContextB] = useState<string>('');
   const [currentComparison, setCurrentComparison] = useState<ThoughtComparisonResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);

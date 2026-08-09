@@ -19,7 +19,7 @@ export interface ThoughtJudgmentViewProps {
 
 export const ThoughtJudgmentView: React.FC<ThoughtJudgmentViewProps> = ({ experience }) => {
   const [thought, setThought] = useState<string>('Remote work makes people less productive than in-office work.');
-  const [context, setContext] = useState<string>('Considering company-wide policy decisions for engineering teams.');
+  const [context, setContext] = useState<string>('');
   const [currentAnalysis, setCurrentAnalysis] = useState<ThoughtAnalysisResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);

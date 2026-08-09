@@ -24,7 +24,7 @@ export const YouAreHereView: React.FC<YouAreHereViewProps> = ({ experience }) =>
   const [location, setLocation] = useState<LocationInfo | null>(null);
   const [weather, setWeather] = useState<WeatherInfo | undefined>(undefined);
   const [activeLayerIndex, setActiveLayerIndex] = useState<number>(0);
-  const [userGoal, setUserGoal] = useState<string>('Become a SOC Analyst cybersecurity defender');
+  const [userGoal, setUserGoal] = useState<string>('');
   const [aiSynthesis, setAiSynthesis] = useState<ContextSynthesisData | null>(null);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);

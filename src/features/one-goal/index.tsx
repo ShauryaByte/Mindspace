@@ -20,9 +20,9 @@ export interface OneGoalViewProps {
 
 export const OneGoalView: React.FC<OneGoalViewProps> = ({ experience }) => {
   const [goal, setGoal] = useState<string>('Get my first SOC Analyst cybersecurity job');
-  const [why, setWhy] = useState<string>('Transition into practical cybersecurity defense operations.');
-  const [timeframe, setTimeframe] = useState<string>('6 months');
-  const [constraints, setConstraints] = useState<string>('Free resources & hands-on labs preferred.');
+  const [why, setWhy] = useState<string>('');
+  const [timeframe, setTimeframe] = useState<string>('');
+  const [constraints, setConstraints] = useState<string>('');
 
   const [currentMission, setCurrentMission] = useState<MissionData | null>(null);
   const [activeTaskId, setActiveTaskId] = useState<string>('');

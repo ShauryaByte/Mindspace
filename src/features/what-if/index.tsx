@@ -19,7 +19,7 @@ export interface WhatIfViewProps {
 
 export const WhatIfView: React.FC<WhatIfViewProps> = ({ experience }) => {
   const [scenario, setScenario] = useState<string>('What if internet access disappeared globally tomorrow?');
-  const [context, setContext] = useState<string>('Assume power grids and local networks remain functional.');
+  const [context, setContext] = useState<string>('');
   const [currentAnalysis, setCurrentAnalysis] = useState<ScenarioAnalysisResponse | null>(null);
   const [exploredBranchIds, setExploredBranchIds] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState<boolean>(false);

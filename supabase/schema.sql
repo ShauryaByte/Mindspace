@@ -21,18 +21,32 @@ create index if not exists idx_profiles_username on public.profiles(username);
 
 -- 2. POSTGRESQL ADMIN AUTHORIZATION HELPER
 -- SECURITY DEFINER function to check admin role safely without RLS recursion
-create or replace function public.is_admin(user_id uuid default auth.uid())
-returns boolean as $$
+create or replace function public.is_admin()
+returns boolean
+language plpgsql
+security definer
+stable
+set search_path = ''
+as $$
+declare
+  caller_id uuid;
 begin
-  if user_id is null then
+  caller_id := auth.uid();
+  if caller_id is null then
     return false;
   end if;
+
   return exists (
-    select 1 from public.profiles
-    where id = user_id and role = 'admin'
+    select 1
+    from public.profiles
+    where id = caller_id and role = 'admin'
   );
 end;
-$$ language plpgsql security definer stable;
+$$;
+
+-- Restrict execute permissions for public.is_admin()
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
 
 -- 3. ROW LEVEL SECURITY (RLS) FOR PROFILES
 alter table public.profiles enable row level security;
@@ -78,7 +92,11 @@ grant select on public.public_profiles to anon, authenticated;
 
 -- 5. COLLISION-RESISTANT AUTOMATIC PROFILE CREATION TRIGGER ON SIGNUP
 create or replace function public.handle_new_user()
-returns trigger as $$
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
 declare
   raw_user_name text;
   base_username text;
@@ -124,7 +142,7 @@ begin
 
   return new;
 end;
-$$ language plpgsql security definer;
+$$;
 
 -- Recreate trigger cleanly
 drop trigger if exists on_auth_user_created on auth.users;

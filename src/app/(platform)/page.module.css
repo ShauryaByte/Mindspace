@@ -528,3 +528,16 @@
     min-height: auto;
   }
 }
+
+.directorySection {
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+}
+
+@media (max-width: 720px) {
+  .directorySection {
+    padding: 16px;
+  }
+}

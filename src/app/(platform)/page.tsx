@@ -179,7 +179,7 @@ export default function DashboardPage() {
       {/* ───────────────────────────────────────────────────────────── */}
       {/* DOMAIN DIRECTORY — Overview of All 6 Modular Domains          */}
       {/* ───────────────────────────────────────────────────────────── */}
-      <section aria-labelledby="domain-directory-title" style={{ marginTop: '16px' }}>
+      <section aria-labelledby="domain-directory-title" className={styles.directorySection}>
         <div className={styles.sectionHeadingRow}>
           <div>
             <h2 id="domain-directory-title" className={styles.sectionHeading}>

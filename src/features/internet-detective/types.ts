@@ -100,3 +100,13 @@ export interface InternetDetectiveSessionSummary {
   selectedHypothesisTitle: string;
   evaluatedAt: string;
 }
+
+/**
+ * Input payload stored on a restorable history session: the original
+ * case and conclusion submission context used for the completed evaluation.
+ */
+export interface InternetDetectiveRestoreInput {
+  caseId: string;
+  selectedHypothesisId: string;
+  userReasoning: string;
+}

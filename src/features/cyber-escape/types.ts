@@ -108,3 +108,14 @@ export interface CyberEscapeSessionSummary {
   overallVerdict: string;
   completedAt: string;
 }
+
+/**
+ * Input payload stored on a restorable history session: the original
+ * scenario and verdict submission context used for the completed evaluation.
+ */
+export interface CyberEscapeRestoreInput {
+  scenarioId: string;
+  selectedHypothesisId: string;
+  selectedResponseActionId: string;
+  analystNotes: string;
+}

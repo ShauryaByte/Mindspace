@@ -36,6 +36,80 @@
   color: var(--text-secondary);
 }
 
+/* Mobile stacked SOC log records (replaces the table on small screens) */
+.mobileLogList {
+  display: none;
+}
+
+.mobileLogCard {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.mobileLogCard:hover {
+  background: var(--bg-glass-card);
+}
+
+.mobileLogCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mobileLogTimestamp {
+  font-family: monospace;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  color: var(--accent-cyan);
+}
+
+.mobileLogRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobileLogLabel {
+  flex-shrink: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  padding-top: 2px;
+}
+
+.mobileLogValue {
+  text-align: right;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  word-break: break-word;
+}
+
+.mobileLogValuePrimary {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.mobileLogMessage {
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  line-height: 1.5;
+}
+
 .logRow {
   cursor: pointer;
   transition: background var(--transition-fast);
@@ -51,6 +125,24 @@
 
 .selectedRow {
   background: rgba(56, 189, 248, 0.12) !important;
+}
+
+@media (max-width: 640px) {
+  .logTable {
+    display: none;
+  }
+
+  .tableWrapper {
+    overflow-x: visible;
+    background: transparent;
+    border: none;
+  }
+
+  .mobileLogList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
 }
 
 .modalOverlay {

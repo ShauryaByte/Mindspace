@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { useParams } from 'next/navigation';
+import React, { Suspense } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
 import { getExperienceBySlug } from '@/services/experiences/registry';
 import { ExperienceContainer } from '@/components/framework/ExperienceContainer';
 import { ExperienceIntro } from '@/components/framework/ExperienceIntro';
@@ -10,9 +10,11 @@ import { RabbitHoleView } from '@/features/rabbit-hole';
 import { WebsiteTimeMachineView } from '@/features/website-time-machine';
 import { YouAreHereView } from '@/features/you-are-here';
 
-export default function ExploreExperiencePage() {
+function ExploreExperiencePageContent() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const slug = params?.slug as string;
+  const sessionId = searchParams?.get('session') ?? null;
   const experience = getExperienceBySlug(slug);
 
   if (!experience || experience.domain !== 'EXPLORE') {
@@ -35,12 +37,20 @@ export default function ExploreExperiencePage() {
   }
 
   if (slug === 'you-are-here') {
-    return <YouAreHereView experience={experience} />;
+    return <YouAreHereView experience={experience} sessionId={sessionId} />;
   }
 
   return (
     <ExperienceContainer>
       <ExperienceIntro experience={experience} />
     </ExperienceContainer>
+  );
+}
+
+export default function ExploreExperiencePage() {
+  return (
+    <Suspense fallback={null}>
+      <ExploreExperiencePageContent />
+    </Suspense>
   );
 }

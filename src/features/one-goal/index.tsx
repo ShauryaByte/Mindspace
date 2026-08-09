@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { ExperienceContract } from '@/types/framework';
-import { MissionData, MilestoneItem, TaskItem } from './types';
+import { MissionData, MilestoneItem, TaskItem, GoalInputParams } from './types';
 import { ONE_GOAL_PROMPT } from './prompts';
 import { validateMissionDataResponse } from './validator';
 import { GoalInputForm } from './components/GoalInputForm';
@@ -16,9 +16,10 @@ import { LoadingState, ErrorState } from '@/components/shared/StateDisplays';
 
 export interface OneGoalViewProps {
   experience: ExperienceContract;
+  sessionId?: string | null;
 }
 
-export const OneGoalView: React.FC<OneGoalViewProps> = ({ experience }) => {
+export const OneGoalView: React.FC<OneGoalViewProps> = ({ experience, sessionId }) => {
   const [goal, setGoal] = useState<string>('Get my first SOC Analyst cybersecurity job');
   const [why, setWhy] = useState<string>('');
   const [timeframe, setTimeframe] = useState<string>('');
@@ -30,6 +31,32 @@ export const OneGoalView: React.FC<OneGoalViewProps> = ({ experience }) => {
   const [error, setError] = useState<string | null>(null);
 
   const requestIdRef = useRef<number>(0);
+  const [restoreCompleted, setRestoreCompleted] = useState<boolean>(false);
+
+  // Restore a previously generated mission roadmap from history (NO Gemini request).
+  useEffect(() => {
+    if (!sessionId) return;
+
+    const entry = historyService.getEntryById(sessionId);
+    if (!entry?.session) {
+      setError('This history session could not be restored. The stored analysis is no longer available in your browser history.');
+      return;
+    }
+
+    try {
+      const input = entry.session.input as unknown as GoalInputParams;
+      const result = validateMissionDataResponse(entry.session.result);
+      setGoal(input.goal);
+      setWhy(input.why || '');
+      setTimeframe(input.timeframe || '');
+      setConstraints(input.constraints || '');
+      setCurrentMission(result);
+      setActiveTaskId(result.milestones[0]?.tasks[0]?.id || '');
+      setRestoreCompleted(true);
+    } catch {
+      setError('This history session could not be restored because the stored analysis data is invalid.');
+    }
+  }, [sessionId]);
 
   const executeMissionFetch = useCallback(
     async (inputGoal: string, inputWhy?: string, inputTimeframe?: string, inputConstraints?: string) => {
@@ -80,6 +107,15 @@ export const OneGoalView: React.FC<OneGoalViewProps> = ({ experience }) => {
           experienceId: experience.id,
           experienceTitle: experience.title,
           action: `Generated mission roadmap for goal: '${cleanGoal.slice(0, 45)}...'`,
+          session: {
+            input: {
+              goal: cleanGoal,
+              why: inputWhy || '',
+              timeframe: inputTimeframe || '',
+              constraints: inputConstraints || '',
+            },
+            result: response.data as unknown as Record<string, unknown>,
+          },
         });
       } else {
         setCurrentMission(null);
@@ -152,6 +188,7 @@ export const OneGoalView: React.FC<OneGoalViewProps> = ({ experience }) => {
 
       {/* Input Form for Goal & Context */}
       <GoalInputForm
+        key={sessionId && restoreCompleted ? sessionId : 'fresh'}
         initialGoal={goal}
         initialWhy={why}
         initialTimeframe={timeframe}

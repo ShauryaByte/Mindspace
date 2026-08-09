@@ -68,3 +68,16 @@ export interface YouAreHereSessionSummary {
   layersExploredCount: number;
   completedAt: string;
 }
+
+/**
+ * Input payload stored on a restorable history session: the original
+ * location/environment context needed to re-render the workspace
+ * without re-fetching live data or re-running AI.
+ */
+export interface YouAreHereRestoreInput {
+  city: string;
+  country: string;
+  userGoal: string;
+  location: LocationInfo;
+  weather?: WeatherInfo | null;
+}

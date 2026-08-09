@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { ExperienceContract } from '@/types/framework';
-import { ComplexityLevel, ExplanationResponseData } from './types';
+import { ComplexityLevel, ExplanationResponseData, ExplanationRequestParams } from './types';
 import { EXPLAIN_CONCEPT_PROMPT } from './prompts';
 import { validateExplanationResponse } from './validator';
 import { ComplexitySelector } from './components/ComplexitySelector';
@@ -16,9 +16,10 @@ import { LoadingState, ErrorState } from '@/components/shared/StateDisplays';
 
 export interface ExplainLikeFiveViewProps {
   experience: ExperienceContract;
+  sessionId?: string | null;
 }
 
-export const ExplainLikeFiveView: React.FC<ExplainLikeFiveViewProps> = ({ experience }) => {
+export const ExplainLikeFiveView: React.FC<ExplainLikeFiveViewProps> = ({ experience, sessionId }) => {
   const [topic, setTopic] = useState<string>('DNS (Domain Name System)');
   const [selectedLevel, setSelectedLevel] = useState<ComplexityLevel>('BEGINNER');
   const [currentExplanation, setCurrentExplanation] = useState<ExplanationResponseData | null>(null);
@@ -26,6 +27,29 @@ export const ExplainLikeFiveView: React.FC<ExplainLikeFiveViewProps> = ({ experi
   const [error, setError] = useState<string | null>(null);
 
   const requestIdRef = useRef<number>(0);
+  const [restoreCompleted, setRestoreCompleted] = useState<boolean>(false);
+
+  // Restore a previously completed explanation from history (NO Gemini request).
+  useEffect(() => {
+    if (!sessionId) return;
+
+    const entry = historyService.getEntryById(sessionId);
+    if (!entry?.session) {
+      setError('This history session could not be restored. The stored analysis is no longer available in your browser history.');
+      return;
+    }
+
+    try {
+      const input = entry.session.input as unknown as ExplanationRequestParams;
+      const result = validateExplanationResponse(entry.session.result);
+      setTopic(input.topic);
+      setSelectedLevel(input.level);
+      setCurrentExplanation(result);
+      setRestoreCompleted(true);
+    } catch {
+      setError('This history session could not be restored because the stored analysis data is invalid.');
+    }
+  }, [sessionId]);
 
   const executeExplanationFetch = useCallback(
     async (targetTopic: string, targetLevel: ComplexityLevel) => {
@@ -66,6 +90,10 @@ export const ExplainLikeFiveView: React.FC<ExplainLikeFiveViewProps> = ({ experi
           experienceId: experience.id,
           experienceTitle: experience.title,
           action: `Generated explanation for '${cleanTopic}' at ${targetLevel} level`,
+          session: {
+            input: { topic: cleanTopic, level: targetLevel },
+            result: response.data as unknown as Record<string, unknown>,
+          },
         });
       } else {
         setCurrentExplanation(null);
@@ -104,6 +132,7 @@ export const ExplainLikeFiveView: React.FC<ExplainLikeFiveViewProps> = ({ experi
 
       {/* Topic Input Form */}
       <TopicInputForm
+        key={sessionId && restoreCompleted ? sessionId : 'fresh'}
         currentTopic={topic}
         selectedLevel={selectedLevel}
         onSubmitExplanation={handleFormSubmit}

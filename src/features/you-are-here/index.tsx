@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ExperienceContract } from '@/types/framework';
-import { LocationInfo, WeatherInfo, ContextSynthesisData } from './types';
+import { LocationInfo, WeatherInfo, ContextSynthesisData, YouAreHereRestoreInput } from './types';
 import { locationService } from './services/locationService';
 import { LocationInputForm } from './components/LocationInputForm';
 import { LayerNavView } from './components/LayerNavView';
@@ -17,9 +17,10 @@ import { Sparkles } from 'lucide-react';
 
 export interface YouAreHereViewProps {
   experience: ExperienceContract;
+  sessionId?: string | null;
 }
 
-export const YouAreHereView: React.FC<YouAreHereViewProps> = ({ experience }) => {
+export const YouAreHereView: React.FC<YouAreHereViewProps> = ({ experience, sessionId }) => {
   const [cityInput, setCityInput] = useState<string>('Tokyo, Japan');
   const [location, setLocation] = useState<LocationInfo | null>(null);
   const [weather, setWeather] = useState<WeatherInfo | undefined>(undefined);
@@ -32,6 +33,7 @@ export const YouAreHereView: React.FC<YouAreHereViewProps> = ({ experience }) =>
   const [error, setError] = useState<string | null>(null);
 
   const aiRequestIdRef = useRef<number>(0);
+  const [restoreCompleted, setRestoreCompleted] = useState<boolean>(false);
 
   const executeLocationLookup = useCallback(
     async (targetCity: string) => {
@@ -66,10 +68,35 @@ export const YouAreHereView: React.FC<YouAreHereViewProps> = ({ experience }) =>
     [experience.id, experience.title]
   );
 
-  // Initial load
+  // Initial load, or restore a previously generated synthesis session from
+  // history (NO Gemini request, NO live location fetch).
   useEffect(() => {
+    if (sessionId) {
+      const entry = historyService.getEntryById(sessionId);
+      if (!entry?.session) {
+        setError('This history session could not be restored. The stored analysis is no longer available in your browser history.');
+        return;
+      }
+
+      const input = entry.session.input as unknown as YouAreHereRestoreInput;
+      const synthesis = entry.session.result as unknown as ContextSynthesisData;
+
+      if (!input.location || typeof synthesis?.synthesisTitle !== 'string') {
+        setError('This history session could not be restored because the stored analysis data is invalid.');
+        return;
+      }
+
+      setCityInput(input.location.displayName || input.city);
+      setLocation(input.location);
+      setWeather(input.weather || undefined);
+      setUserGoal(input.userGoal || '');
+      setAiSynthesis(synthesis);
+      setRestoreCompleted(true);
+      return;
+    }
+
     executeLocationLookup('Tokyo, Japan');
-  }, [executeLocationLookup]);
+  }, [sessionId, executeLocationLookup]);
 
   // Explicit Browser Geolocation Request
   const handleUseApproximateLocation = () => {
@@ -143,6 +170,24 @@ export const YouAreHereView: React.FC<YouAreHereViewProps> = ({ experience }) =>
 
     if (response.success && response.data) {
       setAiSynthesis(response.data);
+
+      // Record restorable history entry for the completed AI synthesis
+      historyService.recordHistoryEntry({
+        userId: 'usr_dev_01',
+        experienceId: experience.id,
+        experienceTitle: experience.title,
+        action: `Generated AI context synthesis for '${location.city}, ${location.country}'`,
+        session: {
+          input: {
+            city: location.city,
+            country: location.country,
+            userGoal: userGoal.trim(),
+            location,
+            weather: weather || null,
+          },
+          result: response.data as unknown as Record<string, unknown>,
+        },
+      });
     } else {
       setAiSynthesis(null);
     }
@@ -154,6 +199,7 @@ export const YouAreHereView: React.FC<YouAreHereViewProps> = ({ experience }) =>
 
       {/* Location Input Form */}
       <LocationInputForm
+        key={sessionId && restoreCompleted ? sessionId : 'fresh'}
         initialCity={cityInput}
         onSubmitCity={(city) => {
           setCityInput(city);

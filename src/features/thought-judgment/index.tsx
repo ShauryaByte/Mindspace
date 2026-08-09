@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { ExperienceContract } from '@/types/framework';
-import { ThoughtAnalysisResponse } from './types';
+import { ThoughtAnalysisResponse, ThoughtAnalysisParams } from './types';
 import { THOUGHT_JUDGMENT_PROMPT } from './prompts';
 import { validateThoughtAnalysisResponse } from './validator';
 import { ThoughtInputForm } from './components/ThoughtInputForm';
@@ -15,9 +15,10 @@ import { LoadingState, ErrorState } from '@/components/shared/StateDisplays';
 
 export interface ThoughtJudgmentViewProps {
   experience: ExperienceContract;
+  sessionId?: string | null;
 }
 
-export const ThoughtJudgmentView: React.FC<ThoughtJudgmentViewProps> = ({ experience }) => {
+export const ThoughtJudgmentView: React.FC<ThoughtJudgmentViewProps> = ({ experience, sessionId }) => {
   const [thought, setThought] = useState<string>('Remote work makes people less productive than in-office work.');
   const [context, setContext] = useState<string>('');
   const [currentAnalysis, setCurrentAnalysis] = useState<ThoughtAnalysisResponse | null>(null);
@@ -25,6 +26,29 @@ export const ThoughtJudgmentView: React.FC<ThoughtJudgmentViewProps> = ({ experi
   const [error, setError] = useState<string | null>(null);
 
   const requestIdRef = useRef<number>(0);
+  const [restoreCompleted, setRestoreCompleted] = useState<boolean>(false);
+
+  // Restore a previously completed analysis from history (NO Gemini request).
+  useEffect(() => {
+    if (!sessionId) return;
+
+    const entry = historyService.getEntryById(sessionId);
+    if (!entry?.session) {
+      setError('This history session could not be restored. The stored analysis is no longer available in your browser history.');
+      return;
+    }
+
+    try {
+      const input = entry.session.input as unknown as ThoughtAnalysisParams;
+      const result = validateThoughtAnalysisResponse(entry.session.result);
+      setThought(input.thought);
+      setContext(input.context || '');
+      setCurrentAnalysis(result);
+      setRestoreCompleted(true);
+    } catch {
+      setError('This history session could not be restored because the stored analysis data is invalid.');
+    }
+  }, [sessionId]);
 
   const executeAnalysisFetch = useCallback(
     async (targetThought: string, targetContext?: string, isStressTest = false) => {
@@ -65,6 +89,10 @@ export const ThoughtJudgmentView: React.FC<ThoughtJudgmentViewProps> = ({ experi
           experienceId: experience.id,
           experienceTitle: experience.title,
           action: `Evaluated thought: '${cleanThought.slice(0, 45)}...' (${isStressTest ? 'Stress Test' : 'Standard Analysis'})`,
+          session: {
+            input: { thought: cleanThought, context: targetContext || '', isStressTest },
+            result: response.data as unknown as Record<string, unknown>,
+          },
         });
       } else {
         setCurrentAnalysis(null);
@@ -88,6 +116,7 @@ export const ThoughtJudgmentView: React.FC<ThoughtJudgmentViewProps> = ({ experi
 
       {/* Input Form for Claim & Optional Context */}
       <ThoughtInputForm
+        key={sessionId && restoreCompleted ? sessionId : 'fresh'}
         currentThought={thought}
         currentContext={context}
         onSubmitAnalysis={handleFormSubmit}

@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { useParams } from 'next/navigation';
+import React, { Suspense } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
 import { getExperienceBySlug } from '@/services/experiences/registry';
 import { ExperienceContainer } from '@/components/framework/ExperienceContainer';
 import { ExperienceIntro } from '@/components/framework/ExperienceIntro';
@@ -9,9 +9,11 @@ import { ErrorState } from '@/components/shared/StateDisplays';
 import { InternetDetectiveView } from '@/features/internet-detective';
 import { CyberEscapeView } from '@/features/cyber-escape';
 
-export default function InvestigateExperiencePage() {
+function InvestigateExperiencePageContent() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const slug = params?.slug as string;
+  const sessionId = searchParams?.get('session') ?? null;
   const experience = getExperienceBySlug(slug);
 
   if (!experience || experience.domain !== 'INVESTIGATE') {
@@ -26,16 +28,24 @@ export default function InvestigateExperiencePage() {
   }
 
   if (slug === 'internet-detective') {
-    return <InternetDetectiveView experience={experience} />;
+    return <InternetDetectiveView experience={experience} sessionId={sessionId} />;
   }
 
   if (slug === 'cyber-escape') {
-    return <CyberEscapeView experience={experience} />;
+    return <CyberEscapeView experience={experience} sessionId={sessionId} />;
   }
 
   return (
     <ExperienceContainer>
       <ExperienceIntro experience={experience} />
     </ExperienceContainer>
+  );
+}
+
+export default function InvestigateExperiencePage() {
+  return (
+    <Suspense fallback={null}>
+      <InvestigateExperiencePageContent />
+    </Suspense>
   );
 }

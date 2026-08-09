@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ExperienceContract } from '@/types/framework';
 import {
   CyberScenario,
   UserEventMarking,
   HintResponse,
   FinalEvaluationResponse,
+  CyberEscapeRestoreInput,
 } from './types';
 import { scenarioProvider } from './services/scenarioProvider';
 import { validateHintResponse, validateFinalEvaluationResponse } from './validator';
@@ -23,11 +24,12 @@ import { ErrorState } from '@/components/shared/StateDisplays';
 
 export interface CyberEscapeViewProps {
   experience: ExperienceContract;
+  sessionId?: string | null;
 }
 
 type Stage = 'SELECT_SCENARIO' | 'ALERT' | 'INVESTIGATING' | 'VERDICT' | 'REPORT';
 
-export const CyberEscapeView: React.FC<CyberEscapeViewProps> = ({ experience }) => {
+export const CyberEscapeView: React.FC<CyberEscapeViewProps> = ({ experience, sessionId }) => {
   const [stage, setStage] = useState<Stage>('SELECT_SCENARIO');
   const [activeScenarioId, setActiveScenarioId] = useState<string>('scen_password_spray_01');
 
@@ -43,6 +45,27 @@ export const CyberEscapeView: React.FC<CyberEscapeViewProps> = ({ experience }) 
 
   const scenarios = scenarioProvider.getAllScenarios();
   const activeScenario = scenarioProvider.getScenarioById(activeScenarioId) || scenarios[0];
+
+  // Restore a previously completed investigation verdict from history (NO Gemini request).
+  useEffect(() => {
+    if (!sessionId) return;
+
+    const entry = historyService.getEntryById(sessionId);
+    if (!entry?.session) {
+      setError('This history session could not be restored. The stored analysis is no longer available in your browser history.');
+      return;
+    }
+
+    try {
+      const input = entry.session.input as unknown as CyberEscapeRestoreInput;
+      const evaluation = validateFinalEvaluationResponse(entry.session.result);
+      setActiveScenarioId(input.scenarioId);
+      setFinalEvaluation(evaluation);
+      setStage('REPORT');
+    } catch {
+      setError('This history session could not be restored because the stored analysis data is invalid.');
+    }
+  }, [sessionId]);
 
   const handleSelectScenario = (scenId: string) => {
     setActiveScenarioId(scenId);
@@ -123,6 +146,15 @@ export const CyberEscapeView: React.FC<CyberEscapeViewProps> = ({ experience }) 
         experienceId: experience.id,
         experienceTitle: experience.title,
         action: `Completed SOC Incident Investigation: '${activeScenario.title}' (Verdict: ${response.data.overallVerdict})`,
+        session: {
+          input: {
+            scenarioId: activeScenario.id,
+            selectedHypothesisId,
+            selectedResponseActionId,
+            analystNotes,
+          },
+          result: response.data as unknown as Record<string, unknown>,
+        },
       });
     } else {
       setError(response.error?.message || 'Failed to evaluate SOC investigation verdict.');

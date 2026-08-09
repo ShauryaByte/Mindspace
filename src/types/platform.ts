@@ -22,6 +22,17 @@ export interface Goal {
   isCompleted: boolean;
 }
 
+/**
+ * Persisted payload that allows a completed AI analysis to be reopened
+ * without regenerating it. `input` holds the original user input/context
+ * (plus any feature state needed to render), `result` holds the original
+ * structured AI result.
+ */
+export interface HistorySessionData {
+  input: Record<string, unknown>;
+  result: Record<string, unknown>;
+}
+
 export interface HistoryEntry {
   id: string;
   userId: string;
@@ -29,4 +40,5 @@ export interface HistoryEntry {
   experienceTitle: string;
   action: string;
   timestamp: string;
+  session?: HistorySessionData;
 }

@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { ExperienceContract } from '@/types/framework';
-import { ScenarioAnalysisResponse } from './types';
+import { ScenarioAnalysisResponse, ScenarioAnalysisParams } from './types';
 import { WHAT_IF_PROMPT } from './prompts';
 import { validateScenarioAnalysisResponse } from './validator';
 import { ScenarioInputForm } from './components/ScenarioInputForm';
@@ -15,9 +15,10 @@ import { LoadingState, ErrorState } from '@/components/shared/StateDisplays';
 
 export interface WhatIfViewProps {
   experience: ExperienceContract;
+  sessionId?: string | null;
 }
 
-export const WhatIfView: React.FC<WhatIfViewProps> = ({ experience }) => {
+export const WhatIfView: React.FC<WhatIfViewProps> = ({ experience, sessionId }) => {
   const [scenario, setScenario] = useState<string>('What if internet access disappeared globally tomorrow?');
   const [context, setContext] = useState<string>('');
   const [currentAnalysis, setCurrentAnalysis] = useState<ScenarioAnalysisResponse | null>(null);
@@ -26,6 +27,30 @@ export const WhatIfView: React.FC<WhatIfViewProps> = ({ experience }) => {
   const [error, setError] = useState<string | null>(null);
 
   const requestIdRef = useRef<number>(0);
+  const [restoreCompleted, setRestoreCompleted] = useState<boolean>(false);
+
+  // Restore a previously completed scenario simulation from history (NO Gemini request).
+  useEffect(() => {
+    if (!sessionId) return;
+
+    const entry = historyService.getEntryById(sessionId);
+    if (!entry?.session) {
+      setError('This history session could not be restored. The stored analysis is no longer available in your browser history.');
+      return;
+    }
+
+    try {
+      const input = entry.session.input as unknown as ScenarioAnalysisParams;
+      const result = validateScenarioAnalysisResponse(entry.session.result);
+      setScenario(input.scenario);
+      setContext(input.context || '');
+      setExploredBranchIds(new Set());
+      setCurrentAnalysis(result);
+      setRestoreCompleted(true);
+    } catch {
+      setError('This history session could not be restored because the stored analysis data is invalid.');
+    }
+  }, [sessionId]);
 
   const executeScenarioFetch = useCallback(
     async (targetScenario: string, targetContext?: string, branchId?: string) => {
@@ -70,6 +95,10 @@ export const WhatIfView: React.FC<WhatIfViewProps> = ({ experience }) => {
           experienceId: experience.id,
           experienceTitle: experience.title,
           action: `Simulated hypothetical scenario: '${cleanScenario.slice(0, 45)}...' (${branchId ? `Explored Branch ${branchId}` : 'Root Scenario'})`,
+          session: {
+            input: { scenario: cleanScenario, context: targetContext || '', exploredBranchId: branchId || '' },
+            result: response.data as unknown as Record<string, unknown>,
+          },
         });
       } else {
         setCurrentAnalysis(null);
@@ -107,6 +136,7 @@ export const WhatIfView: React.FC<WhatIfViewProps> = ({ experience }) => {
 
       {/* Input Form for Scenario & Optional Context */}
       <ScenarioInputForm
+        key={sessionId && restoreCompleted ? sessionId : 'fresh'}
         currentScenario={scenario}
         currentContext={context}
         onSubmitScenario={handleFormSubmit}

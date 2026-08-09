@@ -287,6 +287,60 @@ export const SocWorkspace: React.FC<SocWorkspaceProps> = ({
                   })}
                 </tbody>
               </table>
+
+              {/* Mobile stacked SOC log records (same fields as the table above) */}
+              <div className={styles.mobileLogList}>
+                {filteredEvents.map((evt) => {
+                  const marking = userMarkings[evt.id];
+                  const isSelected = selectedEvent?.id === evt.id;
+
+                  return (
+                    <div
+                      key={evt.id}
+                      onClick={() => setSelectedEvent(evt)}
+                      className={clsx(
+                        styles.mobileLogCard,
+                        marking === 'SUSPICIOUS' && styles.suspiciousRow,
+                        isSelected && styles.selectedRow
+                      )}
+                    >
+                      <div className={styles.mobileLogCardHead}>
+                        <span className={styles.mobileLogTimestamp}>{evt.timestamp}</span>
+                        <Badge variant={SEVERITY_BADGE_VARIANT[evt.severity]}>{evt.severity}</Badge>
+                      </div>
+                      <div className={styles.mobileLogRow}>
+                        <span className={styles.mobileLogLabel}>Log Type</span>
+                        <Badge variant="cyan">{evt.logType}</Badge>
+                      </div>
+                      <div className={styles.mobileLogRow}>
+                        <span className={styles.mobileLogLabel}>Host</span>
+                        <span className={`${styles.mobileLogValue} ${styles.mobileLogValuePrimary}`}>{evt.host}</span>
+                      </div>
+                      <div className={styles.mobileLogRow}>
+                        <span className={styles.mobileLogLabel}>User</span>
+                        <span className={styles.mobileLogValue}>{evt.user}</span>
+                      </div>
+                      <div className={styles.mobileLogRow}>
+                        <span className={styles.mobileLogLabel}>Source -&gt; Dest</span>
+                        <span className={styles.mobileLogValue} style={{ fontFamily: 'monospace' }}>
+                          {evt.sourceIp} -&gt; {evt.destinationIp}
+                        </span>
+                      </div>
+                      <div className={styles.mobileLogRow}>
+                        <span className={styles.mobileLogLabel}>Marking</span>
+                        <span className={styles.mobileLogValue}>
+                          {marking ? (
+                            <span style={{ fontWeight: 700, color: 'var(--accent-cyan)' }}>{marking}</span>
+                          ) : (
+                            <span style={{ color: 'var(--text-muted)' }}>—</span>
+                          )}
+                        </span>
+                      </div>
+                      <div className={styles.mobileLogMessage}>{evt.message}</div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
@@ -400,9 +454,9 @@ export const SocWorkspace: React.FC<SocWorkspaceProps> = ({
             </div>
 
             {/* Evidence Marking Action */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)', flexWrap: 'wrap', gap: '8px' }}>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>MARK EVENT AS:</span>
-              <div style={{ display: 'flex', gap: '6px' }}>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 {(['IMPORTANT', 'SUSPICIOUS', 'RELEVANT', 'NOISE'] as UserEventMarking[]).map((cls) => (
                   <button
                     key={cls}

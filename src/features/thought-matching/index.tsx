@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { ExperienceContract } from '@/types/framework';
-import { ThoughtComparisonResponse } from './types';
+import { ThoughtComparisonResponse, ThoughtMatchingParams } from './types';
 import { THOUGHT_MATCHING_PROMPT } from './prompts';
 import { validateThoughtComparisonResponse } from './validator';
 import { ThoughtMatchingInputForm } from './components/ThoughtMatchingInputForm';
@@ -15,9 +15,10 @@ import { LoadingState, ErrorState } from '@/components/shared/StateDisplays';
 
 export interface ThoughtMatchingViewProps {
   experience: ExperienceContract;
+  sessionId?: string | null;
 }
 
-export const ThoughtMatchingView: React.FC<ThoughtMatchingViewProps> = ({ experience }) => {
+export const ThoughtMatchingView: React.FC<ThoughtMatchingViewProps> = ({ experience, sessionId }) => {
   const [thoughtA, setThoughtA] = useState<string>('Remote work improves employee productivity because individuals can control their environment and deep focus blocks.');
   const [contextA, setContextA] = useState<string>('');
   const [thoughtB, setThoughtB] = useState<string>('Remote work reduces overall productivity because employees lack physical accountability and spontaneous collaboration.');
@@ -27,6 +28,31 @@ export const ThoughtMatchingView: React.FC<ThoughtMatchingViewProps> = ({ experi
   const [error, setError] = useState<string | null>(null);
 
   const requestIdRef = useRef<number>(0);
+  const [restoreCompleted, setRestoreCompleted] = useState<boolean>(false);
+
+  // Restore a previously completed comparison from history (NO Gemini request).
+  useEffect(() => {
+    if (!sessionId) return;
+
+    const entry = historyService.getEntryById(sessionId);
+    if (!entry?.session) {
+      setError('This history session could not be restored. The stored analysis is no longer available in your browser history.');
+      return;
+    }
+
+    try {
+      const input = entry.session.input as unknown as ThoughtMatchingParams;
+      const result = validateThoughtComparisonResponse(entry.session.result);
+      setThoughtA(input.thoughtA);
+      setContextA(input.contextA || '');
+      setThoughtB(input.thoughtB);
+      setContextB(input.contextB || '');
+      setCurrentComparison(result);
+      setRestoreCompleted(true);
+    } catch {
+      setError('This history session could not be restored because the stored analysis data is invalid.');
+    }
+  }, [sessionId]);
 
   const executeComparisonFetch = useCallback(
     async (inputA: string, ctxA?: string, inputB?: string, ctxB?: string) => {
@@ -70,6 +96,10 @@ export const ThoughtMatchingView: React.FC<ThoughtMatchingViewProps> = ({ experi
           experienceId: experience.id,
           experienceTitle: experience.title,
           action: `Compared ideas: '${cleanA.slice(0, 30)}...' vs '${cleanB.slice(0, 30)}...' (${response.data.relationshipCategory})`,
+          session: {
+            input: { thoughtA: cleanA, contextA: ctxA || '', thoughtB: cleanB, contextB: ctxB || '' },
+            result: response.data as unknown as Record<string, unknown>,
+          },
         });
       } else {
         setCurrentComparison(null);
@@ -102,6 +132,7 @@ export const ThoughtMatchingView: React.FC<ThoughtMatchingViewProps> = ({ experi
 
       {/* Input Form for Thought A & Thought B */}
       <ThoughtMatchingInputForm
+        key={sessionId && restoreCompleted ? sessionId : 'fresh'}
         initialThoughtA={thoughtA}
         initialContextA={contextA}
         initialThoughtB={thoughtB}

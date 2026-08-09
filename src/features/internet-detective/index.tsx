@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { ExperienceContract } from '@/types/framework';
 import {
   InvestigationCase,
   UserEvidenceClassification,
   ContradictionAnalysisResponse,
   FinalEvaluationResponse,
+  InternetDetectiveRestoreInput,
 } from './types';
 import { caseProvider } from './services/caseProvider';
 import { validateContradictionResponse, validateFinalEvaluationResponse } from './validator';
@@ -23,11 +24,12 @@ import { LoadingState, ErrorState } from '@/components/shared/StateDisplays';
 
 export interface InternetDetectiveViewProps {
   experience: ExperienceContract;
+  sessionId?: string | null;
 }
 
 type Stage = 'SELECT_CASE' | 'INTRO' | 'INVESTIGATING' | 'HYPOTHESIS' | 'EVALUATION';
 
-export const InternetDetectiveView: React.FC<InternetDetectiveViewProps> = ({ experience }) => {
+export const InternetDetectiveView: React.FC<InternetDetectiveViewProps> = ({ experience, sessionId }) => {
   const [stage, setStage] = useState<Stage>('SELECT_CASE');
   const [activeCaseId, setActiveCaseId] = useState<string>('case_dyn_mirai_2016');
 
@@ -43,6 +45,27 @@ export const InternetDetectiveView: React.FC<InternetDetectiveViewProps> = ({ ex
 
   const cases = caseProvider.getAllCases();
   const activeCase = caseProvider.getCaseById(activeCaseId) || cases[0];
+
+  // Restore a previously completed case evaluation from history (NO Gemini request).
+  useEffect(() => {
+    if (!sessionId) return;
+
+    const entry = historyService.getEntryById(sessionId);
+    if (!entry?.session) {
+      setError('This history session could not be restored. The stored analysis is no longer available in your browser history.');
+      return;
+    }
+
+    try {
+      const input = entry.session.input as unknown as InternetDetectiveRestoreInput;
+      const evaluation = validateFinalEvaluationResponse(entry.session.result);
+      setActiveCaseId(input.caseId);
+      setFinalEvaluation(evaluation);
+      setStage('EVALUATION');
+    } catch {
+      setError('This history session could not be restored because the stored analysis data is invalid.');
+    }
+  }, [sessionId]);
 
   const handleSelectCase = (caseId: string) => {
     setActiveCaseId(caseId);
@@ -126,6 +149,10 @@ export const InternetDetectiveView: React.FC<InternetDetectiveViewProps> = ({ ex
         experienceId: experience.id,
         experienceTitle: experience.title,
         action: `Completed case investigation: '${activeCase.title}' (Conclusion: ${selectedHyp?.title || selectedHypothesisId})`,
+        session: {
+          input: { caseId: activeCase.id, selectedHypothesisId, userReasoning: reasoning },
+          result: response.data as unknown as Record<string, unknown>,
+        },
       });
     } else {
       setError(response.error?.message || 'Failed to evaluate final conclusion.');

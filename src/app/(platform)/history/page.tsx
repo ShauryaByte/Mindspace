@@ -1,25 +1,48 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { Container, PageHeader } from '@/components/shared/Container';
-import { GlassCard } from '@/components/shared/Card';
 import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
 import { EmptyState } from '@/components/shared/StateDisplays';
 import { historyService } from '@/services/history/historyService';
 import { getExperienceById } from '@/services/experiences/registry';
 import { HistoryEntry } from '@/types/platform';
-import { History, Clock, CheckCircle2, Eye } from 'lucide-react';
+import { History, Clock, CheckCircle2, Eye, FileWarning } from 'lucide-react';
+import styles from './page.module.css';
+
+const noopSubscribe = () => () => {};
 
 export default function HistoryPage() {
   const router = useRouter();
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
 
+  // True when the page was opened with an active analysis session (?session=).
+  const hasActiveSession = useSyncExternalStore(
+    noopSubscribe,
+    () => new URLSearchParams(window.location.search).has('session'),
+    () => false,
+  );
+
   useEffect(() => {
     const list = historyService.getHistoryForUser('usr_dev_01');
     setEntries(list);
   }, []);
+
+  // Unsaved-changes guard: while an analysis session is open, warn via the
+  // native beforeunload dialog before the user leaves or closes the page.
+  useEffect(() => {
+    if (!hasActiveSession) return;
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasActiveSession]);
 
   const handleOpenAnalysis = (item: HistoryEntry) => {
     const route = getExperienceById(item.experienceId)?.route;
@@ -35,6 +58,17 @@ export default function HistoryPage() {
         badge={<Badge variant="cyan">{entries.length} History Logs</Badge>}
       />
 
+      {hasActiveSession && (
+        <div className={styles.sessionNotice} role="status">
+          <FileWarning size={16} className={styles.sessionNoticeIcon} />
+          <span>
+            <strong>Analysis session in progress.</strong> Unsaved notes will be
+            lost if you leave — your browser will ask you to confirm before
+            closing or navigating away.
+          </span>
+        </div>
+      )}
+
       {entries.length === 0 ? (
         <EmptyState
           title="No Interactive History Recorded Yet"
@@ -42,21 +76,19 @@ export default function HistoryPage() {
           icon={<History size={40} />}
         />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <div className={styles.list}>
           {entries.map((item) => (
-            <GlassCard key={item.id} style={{ borderLeft: '3px solid var(--accent-cyan)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px', flexWrap: 'wrap', gap: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <CheckCircle2 size={16} style={{ color: 'var(--accent-emerald)' }} />
-                  <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    {item.experienceTitle}
-                  </span>
+            <article key={item.id} className={styles.entry}>
+              <div className={styles.entryHeader}>
+                <div className={styles.entryTitleRow}>
+                  <CheckCircle2 size={16} className={styles.entryCheck} />
+                  <span className={styles.entryTitle}>{item.experienceTitle}</span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                <div className={styles.entryMeta}>
+                  <span className={styles.entryTime}>
                     <Clock size={12} />
                     <span>{new Date(item.timestamp).toLocaleString()}</span>
-                  </div>
+                  </span>
                   {item.session && (
                     <Button
                       variant="secondary"
@@ -69,10 +101,8 @@ export default function HistoryPage() {
                   )}
                 </div>
               </div>
-              <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                {item.action}
-              </p>
-            </GlassCard>
+              <p className={styles.entryDesc}>{item.action}</p>
+            </article>
           ))}
         </div>
       )}

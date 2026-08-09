@@ -36,18 +36,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
       <h4 className={styles.title}>{title}</h4>
       <p className={styles.description}>{message}</p>
       {onRetry && (
-        <button
-          onClick={onRetry}
-          style={{
-            marginTop: '8px',
-            background: 'var(--bg-tertiary)',
-            border: '1px solid var(--border-subtle)',
-            color: 'var(--text-primary)',
-            padding: '6px 14px',
-            borderRadius: 'var(--radius-sm)',
-            cursor: 'pointer',
-          }}
-        >
+        <button onClick={onRetry} className={styles.retry}>
           Retry
         </button>
       )}

@@ -29,7 +29,7 @@ export default function ProfilePage() {
                 justifyContent: 'center',
                 fontWeight: 700,
                 fontSize: '1.25rem',
-                color: '#080a0f',
+                color: 'var(--text-on-accent)',
               }}
             >
               LI

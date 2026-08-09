@@ -9,6 +9,11 @@
   --bg-tertiary: #141a26;
   --bg-glass: rgba(13, 17, 26, 0.78);
   --bg-glass-card: rgba(20, 26, 38, 0.58);
+
+  /* Surfaces - Shared Card & Panel States */
+  --surface-card: rgba(20, 26, 38, 0.62);
+  --surface-card-hover: rgba(30, 39, 58, 0.72);
+  --surface-inset: rgba(8, 10, 15, 0.55);
   
   /* Borders - Quiet & Precise */
   --border-subtle: rgba(255, 255, 255, 0.06);
@@ -66,6 +71,11 @@
   --bg-glass: rgba(8, 11, 17, 0.82);
   --bg-glass-card: rgba(16, 20, 35, 0.62);
 
+  /* Surfaces - Shared Card & Panel States */
+  --surface-card: rgba(16, 20, 35, 0.66);
+  --surface-card-hover: rgba(26, 32, 54, 0.76);
+  --surface-inset: rgba(4, 5, 7, 0.6);
+
   --border-subtle: rgba(125, 211, 252, 0.09);
   --border-strong: rgba(236, 72, 153, 0.18);
   --border-accent: rgba(34, 211, 238, 0.34);
@@ -106,6 +116,11 @@
   --bg-tertiary: #222318;
   --bg-glass: rgba(23, 24, 18, 0.82);
   --bg-glass-card: rgba(34, 35, 24, 0.62);
+
+  /* Surfaces - Shared Card & Panel States */
+  --surface-card: rgba(34, 35, 24, 0.66);
+  --surface-card-hover: rgba(47, 48, 34, 0.74);
+  --surface-inset: rgba(16, 17, 15, 0.6);
 
   --border-subtle: rgba(248, 248, 242, 0.07);
   --border-strong: rgba(248, 248, 242, 0.14);

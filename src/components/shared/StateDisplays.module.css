@@ -7,6 +7,13 @@
   text-align: center;
   gap: 12px;
   color: var(--text-secondary);
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  transition:
+    background-color var(--transition-normal),
+    border-color var(--transition-normal);
 }
 
 .spinner {
@@ -26,10 +33,11 @@
 
 .iconContainer {
   color: var(--text-muted);
+  transition: color var(--transition-normal);
 }
 
 .errorIcon {
-  color: #ef4444;
+  color: var(--accent-red);
 }
 
 .title {
@@ -42,4 +50,27 @@
   font-size: 0.875rem;
   color: var(--text-muted);
   max-width: 360px;
+}
+
+.retry {
+  margin-top: 8px;
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  padding: 7px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.retry:hover {
+  background-color: var(--surface-card-hover);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
 }

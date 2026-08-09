@@ -9,7 +9,7 @@ export function translateAuthError(message: string | null | undefined, fallback:
   if (!m) return fallback;
 
   if (m.includes('invalid login credentials')) {
-    return 'That email or password combination doesn\'t look right. Please try again.';
+    return 'That username, email, or password doesn\'t look right.';
   }
   if (m.includes('email not confirmed') || m.includes('email not verified')) {
     return 'Your email address hasn\'t been confirmed yet. Check your inbox for the verification message.';

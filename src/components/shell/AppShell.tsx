@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { AboutDeveloperModal } from '../shared/AboutDeveloperModal';
+import { HistoryMigrationModal } from '../shared/HistoryMigrationModal';
 import { useMediaQuery } from './useMediaQuery';
 import styles from './AppShell.module.css';
 
@@ -73,6 +74,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         isOpen={isDeveloperModalOpen}
         onClose={() => setIsDeveloperModalOpen(false)}
       />
+
+      <HistoryMigrationModal />
     </div>
   );
 };

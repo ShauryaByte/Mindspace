@@ -1,0 +1,212 @@
+/* Global CSS Design System for THE LAB */
+:root,
+[data-theme="obsidian"] {
+  color-scheme: dark;
+
+  /* Color Palette - Dark Obsidian Deep Space Theme */
+  --bg-primary: #080a0f;
+  --bg-secondary: #0d111a;
+  --bg-tertiary: #141a26;
+  --bg-glass: rgba(13, 17, 26, 0.78);
+  --bg-glass-card: rgba(20, 26, 38, 0.58);
+  
+  /* Borders - Quiet & Precise */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.12);
+  --border-accent: rgba(56, 189, 248, 0.28);
+
+  /* Accents - Restrained & Sophisticated */
+  --accent-cyan: #38bdf8;
+  --accent-cyan-glow: rgba(56, 189, 248, 0.14);
+  --accent-violet: #a855f7;
+  --accent-violet-glow: rgba(168, 85, 247, 0.14);
+  --accent-emerald: #10b981;
+  --accent-emerald-glow: rgba(16, 185, 129, 0.14);
+  --accent-amber: #f59e0b;
+  --accent-amber-glow: rgba(245, 158, 11, 0.14);
+  --accent-red: #ef4444;
+  --accent-red-glow: rgba(239, 68, 68, 0.14);
+  --accent-cyan-hover: #7dd3fc;
+
+  /* Typography Colors */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-accent: #38bdf8;
+  --text-on-accent: #080a0f;
+
+  /* Elevations & Quiet Shadows */
+  --shadow-panel: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.38);
+  --glow-cyan: 0 0 20px rgba(56, 189, 248, 0.12);
+  --glow-violet: 0 0 20px rgba(168, 85, 247, 0.12);
+  --button-secondary-hover: #1a2233;
+  --body-ambient-primary: rgba(56, 189, 248, 0.05);
+  --body-ambient-secondary: rgba(168, 85, 247, 0.04);
+  --body-grid-line: rgba(255, 255, 255, 0.012);
+
+  /* Geometry & Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Transitions - Fast, Smooth, Controlled (150-200ms) */
+  --transition-fast: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="cyberpunk"] {
+  color-scheme: dark;
+
+  --bg-primary: #040507;
+  --bg-secondary: #080b11;
+  --bg-tertiary: #101423;
+  --bg-glass: rgba(8, 11, 17, 0.82);
+  --bg-glass-card: rgba(16, 20, 35, 0.62);
+
+  --border-subtle: rgba(125, 211, 252, 0.09);
+  --border-strong: rgba(236, 72, 153, 0.18);
+  --border-accent: rgba(34, 211, 238, 0.34);
+
+  --accent-cyan: #22d3ee;
+  --accent-cyan-glow: rgba(34, 211, 238, 0.18);
+  --accent-violet: #d946ef;
+  --accent-violet-glow: rgba(217, 70, 239, 0.16);
+  --accent-emerald: #2dd4bf;
+  --accent-emerald-glow: rgba(45, 212, 191, 0.14);
+  --accent-amber: #facc15;
+  --accent-amber-glow: rgba(250, 204, 21, 0.13);
+  --accent-red: #fb7185;
+  --accent-red-glow: rgba(251, 113, 133, 0.14);
+  --accent-cyan-hover: #67e8f9;
+
+  --text-primary: #f8fbff;
+  --text-secondary: #a4b8ce;
+  --text-muted: #6d7f96;
+  --text-accent: #22d3ee;
+  --text-on-accent: #020617;
+
+  --shadow-panel: 0 18px 54px rgba(0, 0, 0, 0.68);
+  --shadow-glass: 0 10px 36px rgba(0, 0, 0, 0.5);
+  --glow-cyan: 0 0 24px rgba(34, 211, 238, 0.16);
+  --glow-violet: 0 0 24px rgba(217, 70, 239, 0.14);
+  --button-secondary-hover: #171b2c;
+  --body-ambient-primary: rgba(34, 211, 238, 0.08);
+  --body-ambient-secondary: rgba(217, 70, 239, 0.07);
+  --body-grid-line: rgba(125, 211, 252, 0.015);
+}
+
+[data-theme="monokai"] {
+  color-scheme: dark;
+
+  --bg-primary: #10110f;
+  --bg-secondary: #171812;
+  --bg-tertiary: #222318;
+  --bg-glass: rgba(23, 24, 18, 0.82);
+  --bg-glass-card: rgba(34, 35, 24, 0.62);
+
+  --border-subtle: rgba(248, 248, 242, 0.07);
+  --border-strong: rgba(248, 248, 242, 0.14);
+  --border-accent: rgba(166, 226, 46, 0.28);
+
+  --accent-cyan: #66d9ef;
+  --accent-cyan-glow: rgba(102, 217, 239, 0.12);
+  --accent-violet: #ae81ff;
+  --accent-violet-glow: rgba(174, 129, 255, 0.13);
+  --accent-emerald: #a6e22e;
+  --accent-emerald-glow: rgba(166, 226, 46, 0.13);
+  --accent-amber: #e6db74;
+  --accent-amber-glow: rgba(230, 219, 116, 0.12);
+  --accent-red: #f92672;
+  --accent-red-glow: rgba(249, 38, 114, 0.13);
+  --accent-cyan-hover: #92e8f7;
+
+  --text-primary: #f8f8f2;
+  --text-secondary: #c7c7b7;
+  --text-muted: #888878;
+  --text-accent: #a6e22e;
+  --text-on-accent: #11120d;
+
+  --shadow-panel: 0 16px 48px rgba(0, 0, 0, 0.58);
+  --shadow-glass: 0 8px 30px rgba(0, 0, 0, 0.42);
+  --glow-cyan: 0 0 20px rgba(102, 217, 239, 0.1);
+  --glow-violet: 0 0 20px rgba(174, 129, 255, 0.11);
+  --button-secondary-hover: #2b2c1d;
+  --body-ambient-primary: rgba(166, 226, 46, 0.04);
+  --body-ambient-secondary: rgba(249, 38, 114, 0.035);
+  --body-grid-line: rgba(248, 248, 242, 0.012);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  line-height: 1.5;
+  transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+/* Accessible focus outlines */
+:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+/* Background Lab Atmosphere Grid - Quiet & Ambient */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-image: 
+    radial-gradient(circle at 50% 0%, var(--body-ambient-primary), transparent 50%),
+    radial-gradient(circle at 100% 100%, var(--body-ambient-secondary), transparent 50%),
+    linear-gradient(to right, var(--body-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--body-grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Custom Scrollbar - Subtle & Minimal */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Reduced Motion Override for Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

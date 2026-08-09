@@ -1,0 +1,132 @@
+'use client';
+
+import React, { useState, useCallback } from 'react';
+import { ExperienceContract } from '@/types/framework';
+import { ScenarioAnalysisResponse, WhatIfSessionSummary } from './types';
+import { WHAT_IF_PROMPT } from './prompts';
+import { validateScenarioAnalysisResponse } from './validator';
+import { ScenarioInputForm } from './components/ScenarioInputForm';
+import { ScenarioAnalysisView } from './components/ScenarioAnalysisView';
+import { aiService } from '@/services/ai/aiService';
+import { historyService } from '@/services/history/historyService';
+import { ExperienceContainer } from '@/components/framework/ExperienceContainer';
+import { ExperienceHeader } from '@/components/framework/ExperienceHeader';
+import { LoadingState, ErrorState } from '@/components/shared/StateDisplays';
+
+export interface WhatIfViewProps {
+  experience: ExperienceContract;
+}
+
+export const WhatIfView: React.FC<WhatIfViewProps> = ({ experience }) => {
+  const [scenario, setScenario] = useState<string>('What if internet access disappeared globally tomorrow?');
+  const [context, setContext] = useState<string>('Assume power grids and local networks remain functional.');
+  const [currentAnalysis, setCurrentAnalysis] = useState<ScenarioAnalysisResponse | null>(null);
+  const [exploredBranchIds, setExploredBranchIds] = useState<Set<string>>(new Set());
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const executeScenarioFetch = useCallback(
+    async (targetScenario: string, targetContext?: string, branchId?: string) => {
+      const cleanScenario = targetScenario.trim();
+      if (!cleanScenario) return;
+
+      setIsLoading(true);
+      setError(null);
+
+      const response = await aiService.executeStructuredTask(
+        {
+          featureId: 'what-if',
+          promptId: WHAT_IF_PROMPT.id,
+          params: { scenario: cleanScenario, context: targetContext, exploredBranchId: branchId },
+        },
+        validateScenarioAnalysisResponse
+      );
+
+      setIsLoading(false);
+
+      if (response.success && response.data) {
+        setCurrentAnalysis(response.data);
+        setScenario(cleanScenario);
+        setContext(targetContext || '');
+
+        if (branchId) {
+          setExploredBranchIds((prev) => new Set([...prev, branchId]));
+        }
+
+        // Record History Entry via shared HistoryService
+        historyService.recordHistoryEntry({
+          userId: 'usr_dev_01',
+          experienceId: experience.id,
+          experienceTitle: experience.title,
+          action: `Simulated hypothetical scenario: '${cleanScenario.slice(0, 45)}...' (${branchId ? `Explored Branch ${branchId}` : 'Root Scenario'})`,
+        });
+      } else {
+        setError(response.error?.message || 'Failed to simulate scenario consequences. Please try again.');
+      }
+    },
+    [experience.id, experience.title]
+  );
+
+  const handleFormSubmit = (inputScenario: string, inputContext?: string) => {
+    setExploredBranchIds(new Set());
+    executeScenarioFetch(inputScenario, inputContext);
+  };
+
+  const handleExploreBranch = (branchId: string) => {
+    executeScenarioFetch(scenario, context || undefined, branchId);
+  };
+
+  const handleFinishScenario = () => {
+    if (!currentAnalysis) return;
+
+    historyService.recordHistoryEntry({
+      userId: 'usr_dev_01',
+      experienceId: experience.id,
+      experienceTitle: experience.title,
+      action: `Completed scenario exploration: '${scenario.slice(0, 45)}...' (${exploredBranchIds.size} branches explored)`,
+    });
+
+    setCurrentAnalysis(null);
+  };
+
+  return (
+    <ExperienceContainer>
+      <ExperienceHeader experience={experience} />
+
+      {/* Input Form for Scenario & Optional Context */}
+      <ScenarioInputForm
+        currentScenario={scenario}
+        currentContext={context}
+        onSubmitScenario={handleFormSubmit}
+        isLoading={isLoading}
+      />
+
+      {/* Loading State */}
+      {isLoading && (
+        <LoadingState message="Simulating first-order consequences, second-order effects, trade-offs, and alternative branches..." />
+      )}
+
+      {/* Error State */}
+      {error && !isLoading && (
+        <ErrorState
+          title="Scenario Simulation Error"
+          message={error}
+          onRetry={() => executeScenarioFetch(scenario, context || undefined)}
+        />
+      )}
+
+      {/* Analysis Result View */}
+      {currentAnalysis && !isLoading && !error && (
+        <ScenarioAnalysisView
+          data={currentAnalysis}
+          onExploreBranch={handleExploreBranch}
+          onFinishScenario={handleFinishScenario}
+          onRestartScenario={() => setCurrentAnalysis(null)}
+          isLoading={isLoading}
+        />
+      )}
+    </ExperienceContainer>
+  );
+};
+
+export default WhatIfView;

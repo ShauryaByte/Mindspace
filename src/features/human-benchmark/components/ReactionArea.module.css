@@ -1,0 +1,99 @@
+.container {
+  width: 100%;
+  min-height: 380px;
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  text-align: center;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+/* WAITING STATE */
+.waiting {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+.waiting:hover {
+  border-color: #475569;
+}
+
+/* GO STIMULUS ACTIVE STATE */
+.go {
+  background-color: #059669;
+  border-color: #10b981;
+  color: #ffffff;
+  box-shadow: 0 0 48px rgba(16, 185, 129, 0.4);
+}
+
+/* FALSE START STATE */
+.falseStart {
+  background-color: rgba(239, 68, 68, 0.15);
+  border-color: #ef4444;
+  color: #f8fafc;
+}
+
+/* TRIAL RESULT STATE */
+.trialResult {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-accent);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-glass);
+}
+
+.trialBadge {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.instructionHint {
+  position: absolute;
+  bottom: 16px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.iconBox {
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: 2.5rem;
+  }
+}
+
+.description {
+  font-size: 1rem;
+  margin-top: 8px;
+  max-width: 460px;
+  opacity: 0.9;
+}

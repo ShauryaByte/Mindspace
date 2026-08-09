@@ -1,0 +1,88 @@
+.graphGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .graphGrid {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}
+
+.canvasContainer {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 24px 16px;
+  position: relative;
+  min-height: 480px;
+  overflow-x: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.depthLevelGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.depthHeader {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nodeList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.nodeCard {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.nodeCard:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.activeNode {
+  background: var(--bg-glass-card);
+  border-color: var(--accent-cyan);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: var(--glow-cyan);
+}
+
+.discoveredNode {
+  border-color: var(--border-accent);
+  color: var(--text-primary);
+}
+
+.unvisitedNode {
+  opacity: 0.65;
+  border-style: dashed;
+}

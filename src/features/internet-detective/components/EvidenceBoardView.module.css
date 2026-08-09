@@ -1,0 +1,38 @@
+.workspaceContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.workspaceGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 960px) {
+  .workspaceGrid {
+    grid-template-columns: 1.8fr 1fr;
+  }
+}
+
+.evidenceCard {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all var(--transition-fast);
+}
+
+.evidenceCard:hover {
+  border-color: var(--border-accent);
+  background: var(--bg-glass-card);
+}
+
+.bookmarkedCard {
+  border-color: var(--accent-cyan);
+  box-shadow: var(--glow-cyan);
+}

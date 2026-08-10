@@ -85,12 +85,14 @@ export interface AdminUserListItem {
   status: 'active' | 'suspended';
   createdAt: string;
   badgeCount: number;
-  historySessionCount: number;
   badges: UserBadge[];
 }
 
 export interface AdminOverviewStats {
   totalUsersCount: number;
+  activeUsersCount: number;
+  suspendedUsersCount: number;
+  awardedBadgesCount: number;
   activeAnnouncementsCount: number;
   pendingBadgeRequestsCount: number;
   totalAuditLogsCount: number;

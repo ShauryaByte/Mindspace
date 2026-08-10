@@ -8,12 +8,14 @@ import { AboutDeveloperModal } from '../shared/AboutDeveloperModal';
 import { HistoryMigrationModal } from '../shared/HistoryMigrationModal';
 import { useMediaQuery } from './useMediaQuery';
 import styles from './AppShell.module.css';
+import { HeaderIdentity } from '@/lib/auth/identity';
 
 export interface AppShellProps {
   children: React.ReactNode;
+  headerIdentity?: HeaderIdentity | null;
 }
 
-export const AppShell: React.FC<AppShellProps> = ({ children }) => {
+export const AppShell: React.FC<AppShellProps> = ({ children, headerIdentity = null }) => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isDeveloperModalOpen, setIsDeveloperModalOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -63,6 +65,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       />
       <div className={styles.mainContent}>
         <Header
+          headerIdentity={headerIdentity}
           onToggleMobileSidebar={() => setMobileSidebarOpen((prev) => !prev)}
           isMobileMenuOpen={mobileSidebarOpen}
           menuButtonRef={menuButtonRef}

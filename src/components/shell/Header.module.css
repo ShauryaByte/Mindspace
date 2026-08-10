@@ -150,164 +150,258 @@
   flex-shrink: 0;
 }
 
+/* ------------------------------------------------------------------
+   ACCOUNT TRIGGER — compact premium identity control
+------------------------------------------------------------------- */
+
 .userBtn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
+  padding: 5px 10px 5px 6px;
   background: var(--bg-tertiary);
   border: 1px solid var(--border-subtle);
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   cursor: pointer;
   color: var(--text-primary);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  max-width: 260px;
   transition: background var(--transition-fast), border-color var(--transition-fast),
-    transform var(--transition-fast);
+    box-shadow var(--transition-fast);
 }
 
 .userBtn:hover {
+  background: var(--surface-card-hover);
   border-color: var(--border-strong);
-  background: var(--bg-glass-card);
-  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+
+.userBtn:active {
+  transform: translateY(0.5px);
+}
+
+.userBtnOpen,
+.userBtn:active {
+  background: var(--surface-card-hover);
+  border-color: var(--border-accent);
+}
+
+.userBtn:focus-visible {
+  outline: 2px solid var(--border-accent);
+  outline-offset: 2px;
 }
 
 .userAvatarWrap {
   position: relative;
   flex-shrink: 0;
+  line-height: 0;
 }
 
 .userAvatar {
-  width: 26px;
-  height: 26px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--text-on-accent);
+  overflow: hidden;
   flex-shrink: 0;
+  border: 2px solid var(--border-accent);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ringAdmin {
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 0 3px var(--accent-amber-glow);
+}
+
+.ringResearcher {
+  border-color: var(--accent-emerald);
+  box-shadow: 0 0 0 3px var(--accent-emerald-glow);
+}
+
+.ringNeutral {
+  border-color: var(--border-accent);
+  box-shadow: 0 0 0 3px var(--accent-cyan-glow);
 }
 
 .roleDot {
   position: absolute;
-  bottom: -2px;
-  right: -2px;
-  width: 11px;
-  height: 11px;
+  bottom: 1px;
+  right: 1px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  border: 2px solid var(--bg-glass);
+  border: 2px solid var(--bg-tertiary);
   pointer-events: none;
 }
 
 .roleDotAdmin {
   background: var(--accent-amber);
-  box-shadow: 0 0 8px rgba(245, 158, 11, 0.9);
 }
 
 .roleDotResearcher {
   background: var(--accent-emerald);
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
 }
 
-/* Touch-friendly profile control on small screens */
-@media (max-width: 640px) {
-  .userBtn span {
+.roleDotNeutral {
+  background: var(--text-muted);
+}
+
+.userMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+  max-width: 128px;
+}
+
+.userName {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.userHandle {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Compact role indicator chip inside the trigger */
+.roleChip {
+  flex-shrink: 0;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  user-select: none;
+}
+
+.roleChipAdmin {
+  color: var(--accent-amber);
+  background: color-mix(in srgb, var(--accent-amber) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent-amber) 30%, transparent);
+}
+
+.roleChipResearcher {
+  color: var(--accent-emerald);
+  background: color-mix(in srgb, var(--accent-emerald) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent-emerald) 30%, transparent);
+}
+
+.userChevron {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform var(--transition-normal), color var(--transition-fast);
+}
+
+.userChevronOpen {
+  transform: rotate(180deg);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1024px) {
+  .userHandle,
+  .roleChip {
     display: none;
   }
 
   .userBtn {
-    padding: 6px;
-    border-radius: 50%;
-    min-width: 40px;
-    min-height: 40px;
-    justify-content: center;
+    padding: 5px 10px 5px 6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .userMeta,
+  .userChevron {
+    display: none;
+  }
+
+  .userBtn {
+    padding: 5px;
   }
 
   .userAvatar {
-    width: 28px;
-    height: 28px;
+    width: 40px;
+    height: 40px;
   }
 }
+
+/* ------------------------------------------------------------------
+   ACCOUNT PANEL — structured floating identity panel
+------------------------------------------------------------------- */
 
 .accountDropdownWrapper {
   position: relative;
 }
 
-.accountMenu {
+.accountPanel {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 220px;
-  background: var(--surface-glass);
-  border: 1px solid var(--border-subtle);
+  width: min(320px, calc(100vw - 28px));
+  max-height: min(640px, calc(100vh - 88px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface-account-menu, var(--bg-tertiary));
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
-  padding: var(--space-2);
+  box-shadow:
+    0 20px 56px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 8px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(16px);
   z-index: 100;
-  animation: fadeIn 0.15s ease-out;
+  animation: panelIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top right;
 }
 
-.menuItem {
+.panelIdentity {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  color: var(--text-primary);
-  text-decoration: none;
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  background: transparent;
-  border: none;
-  width: 100%;
-  text-align: left;
-  cursor: pointer;
-  transition: background var(--transition-fast);
+  gap: 11px;
+  padding: 6px 8px 10px;
 }
 
-.menuItem:hover {
-  background: var(--surface-card-hover);
-  color: var(--accent-cyan);
-}
-
-.menuDivider {
-  height: 1px;
-  background: var(--border-subtle);
-  margin: var(--space-1) 0;
-}
-
-.roleBar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--border-subtle);
-  margin-bottom: var(--space-1);
-}
-
-.roleBarAvatar {
-  width: 36px;
-  height: 36px;
+.panelAvatar {
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
+  font-size: 0.9375rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--text-on-accent);
   overflow: hidden;
   flex-shrink: 0;
+  border: 2px solid var(--border-accent);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.roleBarInfo {
+.panelIdentityInfo {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -315,27 +409,230 @@
   flex: 1;
 }
 
-.roleBarTitle {
-  font-size: var(--font-size-xs);
-  font-weight: 600;
+.panelName {
+  font-size: 0.9375rem;
+  font-weight: 700;
   color: var(--text-primary);
+  letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.roleBarHandle {
-  font-size: 0.6875rem;
+.panelHandle {
+  font-size: 0.75rem;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.adminMenuItem:hover {
-  background: rgba(245, 158, 11, 0.1);
+/* Identity role band: label line + description line */
+.panelRoleBand {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 12px;
+  margin: 0 0 6px;
+  border-radius: var(--radius-md);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+.panelRoleLine {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.panelRoleDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.panelRoleLabel {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  flex: 1;
+}
+
+.panelRoleDesc {
+  font-size: 0.65625rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.panelRoleAdmin {
+  color: var(--accent-amber);
+  border-color: color-mix(in srgb, var(--accent-amber) 22%, var(--border-subtle));
+}
+
+.panelRoleAdmin .panelRoleDot {
+  background: var(--accent-amber);
+}
+
+.panelRoleResearcher {
+  color: var(--accent-emerald);
+  border-color: color-mix(in srgb, var(--accent-emerald) 22%, var(--border-subtle));
+}
+
+.panelRoleResearcher .panelRoleDot {
+  background: var(--accent-emerald);
+}
+
+.menuSection {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.menuSection + .menuSection {
+  margin-top: 6px;
+}
+
+.menuSectionLabel {
+  padding: 2px 10px 3px;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  background: transparent;
+  border: 1px solid transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.menuItem:hover {
+  background: var(--surface-card-hover);
+  border-color: var(--border-subtle);
+  color: var(--accent-cyan);
+}
+
+.menuItem:active {
+  background: var(--surface-inset);
+}
+
+.menuItem:focus-visible {
+  outline: 2px solid var(--border-accent);
+  outline-offset: -2px;
+}
+
+.menuItemIcon {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: color var(--transition-fast);
+}
+
+.menuItem:hover .menuItemIcon {
+  color: var(--accent-cyan);
+}
+
+.menuItemLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuItemArrow {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity var(--transition-fast), transform var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.menuItem:hover .menuItemArrow {
+  opacity: 1;
+  transform: translateX(0);
+  color: var(--accent-cyan);
+}
+
+.adminMenuItem:hover,
+.adminMenuItem:hover .menuItemIcon,
+.adminMenuItem:hover .menuItemArrow {
+  background: color-mix(in srgb, var(--accent-amber) 9%, transparent);
+  border-color: color-mix(in srgb, var(--accent-amber) 26%, transparent);
   color: var(--accent-amber);
 }
+
+.signOutBtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  margin-top: 2px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--accent-red);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.signOutBtn:hover {
+  background: color-mix(in srgb, var(--accent-red) 9%, transparent);
+  border-color: color-mix(in srgb, var(--accent-red) 28%, transparent);
+}
+
+.signOutBtn:active {
+  background: color-mix(in srgb, var(--accent-red) 14%, transparent);
+}
+
+.signOutBtn:focus-visible {
+  outline: 2px solid var(--border-accent);
+  outline-offset: -2px;
+}
+
+.menuDivider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+  margin: 6px 0 2px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------
+   GUEST ACTIONS
+------------------------------------------------------------------- */
 
 .guestActions {
   display: flex;
@@ -361,7 +658,7 @@
 .guestCreateBtn:hover {
   border-color: var(--accent-violet);
   color: var(--accent-violet);
-  background: rgba(139, 92, 246, 0.08);
+  background: var(--accent-violet-glow);
 }
 
 @media (max-width: 640px) {
@@ -406,16 +703,35 @@
 .guestSignInBtn:hover {
   border-color: var(--accent-cyan);
   color: var(--accent-cyan);
-  background: rgba(6, 182, 212, 0.08);
+  background: var(--accent-cyan-glow);
 }
 
-@keyframes fadeIn {
+/* ------------------------------------------------------------------
+   MOTION
+------------------------------------------------------------------- */
+
+@keyframes panelIn {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-6px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accountPanel {
+    animation: none;
+  }
+
+  .menuItem,
+  .menuItemArrow,
+  .userBtn,
+  .userChevron,
+  .userAvatar,
+  .panelAvatar {
+    transition: none;
   }
 }

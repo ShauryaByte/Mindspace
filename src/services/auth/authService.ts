@@ -1,4 +1,4 @@
-import { User, UserProfile, UserRole, UserAccountStatus } from '@/types/user';
+import { UserProfile, UserRole, UserAccountStatus } from '@/types/user';
 import { createClient } from '@/lib/supabase/client';
 
 /**
@@ -7,60 +7,11 @@ import { createClient } from '@/lib/supabase/client';
 export class AuthService {
   private static instance: AuthService;
 
-  private defaultFallbackUser: User = {
-    id: 'usr_dev_01',
-    email: 'researcher@mindspace.internal',
-    username: 'Lead Investigator',
-    role: 'user',
-    status: 'active',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-
-  private defaultFallbackProfile: UserProfile = {
-    userId: 'usr_dev_01',
-    displayName: 'Lead Investigator',
-    role: 'user',
-    status: 'active',
-    level: 1,
-    totalXp: 0,
-    preferences: {
-      theme: 'obsidian',
-      compactView: false,
-      soundEnabled: true,
-      aiAssistEnabled: true,
-    },
-    stats: {
-      experiencesCompleted: 0,
-      totalTimeSpentSeconds: 0,
-      currentStreakDays: 1,
-      bestStreakDays: 1,
-    },
-  };
-
   public static getInstance(): AuthService {
     if (!AuthService.instance) {
       AuthService.instance = new AuthService();
     }
     return AuthService.instance;
-  }
-
-  /**
-   * Returns current user representation (synchronous fallback for UI components)
-   */
-  public getCurrentUser(): User | null {
-    return this.defaultFallbackUser;
-  }
-
-  /**
-   * Returns current profile representation (synchronous fallback for UI components)
-   */
-  public getCurrentProfile(): UserProfile | null {
-    return this.defaultFallbackProfile;
-  }
-
-  public isAuthenticated(): boolean {
-    return true;
   }
 
   /**
@@ -125,42 +76,63 @@ export class AuthService {
   }
 
   /**
-   * Fetch authenticated user profile from Supabase profiles table
+   * Fetch authenticated user profile from Supabase profiles table.
+   *
+   * Returns a discriminated result so callers can distinguish:
+   *   - 'found'     the profile row exists and was mapped
+   *   - 'not-found' the profile row does not exist (never an auth error)
+   *   - 'error'     the fetch itself failed (network / RLS / malformed row)
+   *
+   * A failed fetch must NEVER be conflated with a missing profile,
+   * and a missing profile must NEVER be treated as a signed-out user.
    */
-  public async fetchProfile(userId: string): Promise<UserProfile | null> {
+  public async fetchProfile(
+    userId: string
+  ): Promise<
+    | { status: 'found'; profile: UserProfile }
+    | { status: 'not-found' }
+    | { status: 'error'; message: string }
+  > {
     const supabase = createClient();
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', userId)
-      .single();
+      .maybeSingle();
 
-    if (error || !data) {
-      return null;
+    if (error) {
+      return { status: 'error', message: error.message };
+    }
+
+    if (!data) {
+      return { status: 'not-found' };
     }
 
     return {
-      userId: data.id,
-      username: data.username,
-      displayName: data.display_name || data.username,
-      avatarUrl: data.avatar_url,
-      bio: data.bio,
-      role: data.role as UserRole,
-      status: data.status as UserAccountStatus,
-      createdAt: data.created_at || undefined,
-      level: 1,
-      totalXp: 0,
-      preferences: {
-        theme: 'obsidian',
-        compactView: false,
-        soundEnabled: true,
-        aiAssistEnabled: true,
-      },
-      stats: {
-        experiencesCompleted: 0,
-        totalTimeSpentSeconds: 0,
-        currentStreakDays: 1,
-        bestStreakDays: 1,
+      status: 'found',
+      profile: {
+        userId: data.id,
+        username: data.username,
+        displayName: data.display_name || data.username,
+        avatarUrl: data.avatar_url,
+        bio: data.bio,
+        role: data.role as UserRole,
+        status: data.status as UserAccountStatus,
+        createdAt: data.created_at || undefined,
+        level: 1,
+        totalXp: 0,
+        preferences: {
+          theme: 'obsidian',
+          compactView: false,
+          soundEnabled: true,
+          aiAssistEnabled: true,
+        },
+        stats: {
+          experiencesCompleted: 0,
+          totalTimeSpentSeconds: 0,
+          currentStreakDays: 1,
+          bestStreakDays: 1,
+        },
       },
     };
   }

@@ -1,0 +1,52 @@
+-- =====================================================================
+-- MINDSPACE DATABASE MIGRATION — ALLOW ANON TO EVALUATE is_admin()
+-- Migration Version: 20260810000006
+-- Security Hardened: Phase D.1.2 (live-verification remediation, round 2)
+-- =====================================================================
+--
+-- LIVE ANOMALY (STILL PRESENT AFTER 20260810000005):
+--   GET /rest/v1/announcements  -> HTTP 401
+--   GET /rest/v1/badges         -> HTTP 401
+--   body: {"code":"42501","message":"permission denied for function is_admin"}
+--
+-- REFINED ROOT CAUSE:
+--   20260810000005 removed `OR is_admin()` from the two public-read
+--   policies (verified live in pg_policies), yet anon SELECTs still fail.
+--   PostgreSQL RLS evaluates ALL policies that apply to a command and
+--   combines them with OR. "Admins manage announcements" / "Admins manage
+--   badges" are defined `for all` WITH `using (is_admin())`, so they also
+--   apply to anon SELECTs. The function is invoked under the requesting
+--   role (anon), which lacks EXECUTE (revoked in 20260810000001), and a
+--   permission failure inside a policy expression aborts the query — OR
+--   short-circuiting across policies is not guaranteed by the planner.
+--   The only structural way to keep is_admin() out of anon's SELECT plan
+--   would be to have no admin-gate policy apply to SELECT at all, which
+--   would remove admins' ability to see inactive announcements/badges.
+--   Therefore the function privilege itself must be restored for anon.
+--
+-- FIX (additive; one privilege line):
+--   grant execute on function public.is_admin() to anon;
+--
+-- SAFETY ARGUMENT (why this is safe, not a hardening rollback):
+--   * public.is_admin() body (20260810000001):
+--       caller_id := auth.uid();          -- NULL for anon JWTs (no sub claim)
+--       if caller_id is null then return false;
+--       select exists(profiles ... role='admin')   -- unreachable for anon
+--     => anon can NEVER receive true from is_admin(), in any policy or via
+--        the REST RPC /rpc/is_admin exposure.
+--   * SECURITY DEFINER runs as function owner only for the caller's OWN
+--     auth.uid(); anon has no uid -> zero rows read, zero writes.
+--   * set search_path = '' and the body is read-only (stable).
+--   * Forging an anon JWT with a sub claim requires the project's JWT
+--     signing secret, which would already grant service-role capability;
+--     no new attack surface is introduced.
+--   * 20260810000001's intent (block anon RPC abuse) is preserved in
+--     effect: every is_admin() result for anon is false, so the RPC is
+--     harmless; the revoke simply made the public-read policies
+--     unevaluable, which this migration corrects.
+--
+-- Design rules applied:
+--   * Additive GRANT only. No policy changes, no DROP/ALTER, no data.
+--   * No role changes, no SECURITY DEFINER changes.
+
+grant execute on function public.is_admin() to anon;

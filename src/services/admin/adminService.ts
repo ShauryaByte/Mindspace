@@ -46,9 +46,10 @@ export class AdminService {
         p_target_id: targetId || null,
         p_metadata: metadata || {},
       });
-    } catch {
-      // Audit log error handled silently
-    }
+     } catch (error) {
+       console.error('Failed to log admin action:', error);
+       // Audit log error handled silently after logging
+     }
   }
 
   /**
@@ -60,8 +61,11 @@ export class AdminService {
 
     const supabase = await createClient();
 
-    const [userRes, activeAnnounceRes, pendingBadgeRes, auditLogRes, profileRes] = await Promise.all([
+    const [userRes, activeUserRes, suspendedUserRes, awardedBadgeRes, activeAnnounceRes, pendingBadgeRes, auditLogRes, profileRes] = await Promise.all([
       supabase.from('profiles').select('id', { count: 'exact', head: true }),
+      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'active'),
+      supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'suspended'),
+      supabase.from('user_badges').select('id', { count: 'exact', head: true }),
       supabase.from('announcements').select('id', { count: 'exact', head: true }).eq('is_active', true),
       supabase.from('badge_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       supabase.from('admin_audit_log').select('id', { count: 'exact', head: true }),
@@ -70,6 +74,9 @@ export class AdminService {
 
     return {
       totalUsersCount: userRes.count || 0,
+      activeUsersCount: activeUserRes.count || 0,
+      suspendedUsersCount: suspendedUserRes.count || 0,
+      awardedBadgesCount: awardedBadgeRes.count || 0,
       activeAnnouncementsCount: activeAnnounceRes.count || 0,
       pendingBadgeRequestsCount: pendingBadgeRes.count || 0,
       totalAuditLogsCount: auditLogRes.count || 0,
@@ -93,7 +100,10 @@ export class AdminService {
     if (!isAdmin) return [];
 
     const supabase = await createClient();
-    let dbQuery = supabase.from('profiles').select('*, user_badges(*, badge:badges(*)), history_sessions(id)');
+    let dbQuery = supabase
+      .from('profiles')
+      // Explicit FK hint: user_badges has two FKs to profiles (user_id, awarded_by)
+      .select('*, user_badges!user_badges_user_id_fkey(*, badge:badges(*))');
 
     if (roleFilter && roleFilter !== 'all') {
       dbQuery = dbQuery.eq('role', roleFilter);
@@ -123,7 +133,6 @@ export class AdminService {
       status: row.status,
       createdAt: row.created_at,
       badgeCount: Array.isArray(row.user_badges) ? row.user_badges.length : 0,
-      historySessionCount: Array.isArray(row.history_sessions) ? row.history_sessions.length : 0,
       badges: Array.isArray(row.user_badges)
         ? row.user_badges.map((ub: Record<string, unknown>) => ({
             id: ub.id as string,
@@ -142,10 +151,23 @@ export class AdminService {
    * User management: Suspend user
    */
   public static async suspendUser(targetUserId: string, reason?: string): Promise<boolean> {
-    const { isAdmin } = await this.verifyAdmin();
-    if (!isAdmin) return false;
+    const { isAdmin, userId } = await this.verifyAdmin();
+    if (!isAdmin || !userId) return false;
+
+    if (targetUserId === userId) return false;
 
     const supabase = await createClient();
+
+    const { data: target, error: targetError } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', targetUserId)
+      .single();
+
+    if (targetError || !target) return false;
+
+    if (target.role === 'admin') return false;
+
     const { error } = await supabase
       .from('profiles')
       .update({ status: 'suspended', updated_at: new Date().toISOString() })
@@ -416,14 +438,16 @@ export class AdminService {
 
     if (!request) return false;
 
-    // If approving, award the badge to the user
+    // If approving, award the badge to the user first
     if (status === 'approved') {
-      await supabase.from('user_badges').insert({
+      const { error: awardError } = await supabase.from('user_badges').insert({
         user_id: request.user_id,
         badge_id: request.badge_id,
         awarded_by: userId,
         note: adminNote || 'Approved badge request',
       });
+
+      if (awardError) return false;
     }
 
     // Update request record status

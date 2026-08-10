@@ -218,6 +218,8 @@ create table if not exists public.announcements (
 
 alter table public.announcements enable row level security;
 
+-- anon must never execute is_admin() (revoked in 20260810000001); admins
+-- see all rows via "Admins manage announcements" (migration 20260810000005)
 create policy "Anyone can view active announcements"
   on public.announcements
   for select
@@ -225,7 +227,6 @@ create policy "Anyone can view active announcements"
     (is_active = true
     and (starts_at is null or starts_at <= now())
     and (expires_at is null or expires_at > now()))
-    or public.is_admin()
   );
 
 create policy "Admins manage announcements"
@@ -266,10 +267,12 @@ create table if not exists public.badges (
 
 alter table public.badges enable row level security;
 
+-- anon must never execute is_admin() (revoked in 20260810000001); admins
+-- see all rows via "Admins manage badges" (migration 20260810000005)
 create policy "Anyone can view active badges"
   on public.badges
   for select
-  using (is_active = true or public.is_admin());
+  using (is_active = true);
 
 create policy "Admins manage badges"
   on public.badges
@@ -416,3 +419,45 @@ $$;
 
 revoke execute on function public.log_admin_action(text, text, uuid, jsonb) from public, anon;
 grant execute on function public.log_admin_action(text, text, uuid, jsonb) to authenticated;
+
+-- =====================================================================
+-- TABLE PRIVILEGES (Phase D.1.1)
+-- Restores required PostgreSQL table privileges so the existing RLS
+-- policies above can evaluate. Does NOT alter RLS authorization —
+-- RLS remains the row-level boundary; these grants only allow each role
+-- to attempt the operation types its existing policies cover.
+-- Mirrors supabase/migrations/20260810000004_database_privileges.sql
+-- =====================================================================
+
+-- PROFILES (private; select own-or-admin, update own, admin manage)
+grant select on public.profiles to authenticated;
+grant update on public.profiles to authenticated;
+-- Server-only username -> id resolution for the login flow
+grant select on public.profiles to service_role;
+
+-- USER SETTINGS (private per-user)
+grant select, insert, update on public.user_settings to authenticated;
+
+-- HISTORY SESSIONS (private per-user cloud history)
+grant select, insert, update, delete on public.history_sessions to authenticated;
+
+-- ANNOUNCEMENTS (public read of active rows, admin write)
+grant select on public.announcements to anon, authenticated;
+grant insert, update, delete on public.announcements to authenticated;
+
+-- ANNOUNCEMENT DISMISSALS (private per-user)
+grant select, insert, update, delete on public.announcement_dismissals to authenticated;
+
+-- BADGES (public read of active rows, admin write)
+grant select on public.badges to anon, authenticated;
+grant insert, update, delete on public.badges to authenticated;
+
+-- USER BADGES (own-or-admin read, admin manage)
+grant select, insert, update, delete on public.user_badges to authenticated;
+
+-- BADGE REQUESTS (own read/create, admin review)
+grant select, insert, update, delete on public.badge_requests to authenticated;
+
+-- ADMIN AUDIT LOG (immutable; admin read via RLS, writes only via
+-- SECURITY DEFINER log_admin_action() — no write grants to any role)
+grant select on public.admin_audit_log to authenticated;

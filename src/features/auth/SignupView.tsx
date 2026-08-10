@@ -9,7 +9,6 @@ import {
   UserPlus,
   AlertCircle,
   CheckCircle2,
-  Sparkles,
   Mail,
   Lock,
   AtSign,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react';
 import { authService } from '@/services/auth/authService';
 import { translateAuthError } from './errors';
+import { GoogleMark } from './GoogleMark';
 import styles from './Auth.module.css';
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,20}$/;
@@ -285,6 +285,9 @@ export const SignupView: React.FC = () => {
                 ))}
               </div>
             )}
+            <span aria-live="polite" className={styles.srOnly}>
+              {password ? `Password strength: ${strengthLabel}` : ''}
+            </span>
             <span className={styles.fieldHint}>
               At least 6 characters. Mix uppercase, numbers and symbols for a
               stronger key.
@@ -348,7 +351,7 @@ export const SignupView: React.FC = () => {
           disabled={isLoading}
           className={styles.oauthBtn}
         >
-          <Sparkles size={16} style={{ color: 'var(--accent-cyan)' }} aria-hidden="true" />
+          <GoogleMark />
           <span>Sign up with Google</span>
         </button>
 

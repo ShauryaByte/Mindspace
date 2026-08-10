@@ -1,10 +1,14 @@
 import React from 'react';
 import { AppShell } from '@/components/shell/AppShell';
+import { getSessionIdentity, toHeaderIdentity, HeaderIdentity } from '@/lib/auth/identity';
 
-export default function PlatformLayout({
+export default async function PlatformLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <AppShell>{children}</AppShell>;
+  const identity = await getSessionIdentity();
+  const headerIdentity: HeaderIdentity | null = toHeaderIdentity(identity);
+
+  return <AppShell headerIdentity={headerIdentity}>{children}</AppShell>;
 }

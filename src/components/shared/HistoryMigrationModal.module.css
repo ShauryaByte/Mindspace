@@ -17,7 +17,7 @@
   position: relative;
   width: 100%;
   max-width: 440px;
-  background: var(--surface-glass);
+  background: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   padding: var(--space-6);

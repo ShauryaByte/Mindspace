@@ -185,6 +185,12 @@
     background var(--transition-normal);
 }
 
+.domainCard {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.02)),
+    var(--surface-card-dense);
+}
+
 .statusCard::before,
 .domainCard::before {
   content: '';

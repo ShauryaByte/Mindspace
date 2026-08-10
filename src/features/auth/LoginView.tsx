@@ -3,15 +3,17 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, LogIn, AlertCircle, Mail, Lock, Sparkles, Zap } from 'lucide-react';
+import { Eye, EyeOff, LogIn, AlertCircle, Lock, AtSign, Zap } from 'lucide-react';
+import { loginWithIdentifier } from '@/app/(platform)/login/actions';
 import { authService } from '@/services/auth/authService';
 import { translateAuthError } from './errors';
+import { GoogleMark } from './GoogleMark';
 import styles from './Auth.module.css';
 
 export const LoginView: React.FC = () => {
   const router = useRouter();
 
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
@@ -20,8 +22,8 @@ export const LoginView: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
-      setErrorMsg('Please enter both your email address and password.');
+    if (!identifier.trim() || !password) {
+      setErrorMsg('Please enter both your email/username and password.');
       return;
     }
 
@@ -29,10 +31,10 @@ export const LoginView: React.FC = () => {
     setErrorMsg(null);
 
     try {
-      const { error } = await authService.signIn({ email, password });
+      const result = await loginWithIdentifier(identifier, password);
 
-      if (error) {
-        setErrorMsg(translateAuthError(error.message, 'Sign-in is temporarily unavailable. Please try again.'));
+      if (!result.ok) {
+        setErrorMsg(result.message || 'Sign-in failed. Please try again.');
       } else {
         router.push('/account');
         router.refresh();
@@ -85,27 +87,31 @@ export const LoginView: React.FC = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className={styles.formStack}>
+        <form onSubmit={handleSubmit} className={styles.formStack} noValidate>
           <div className={styles.inputGroup}>
-            <label htmlFor="email" className={styles.label}>
-              Email Address
+            <label htmlFor="identifier" className={styles.label}>
+              Email or username
             </label>
             <div className={styles.inputWrapper}>
               <span className={styles.inputIcon} aria-hidden="true">
-                <Mail size={15} />
+                <AtSign size={15} />
               </span>
               <input
-                id="email"
-                type="email"
+                id="identifier"
+                type="text"
                 required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@example.com"
+                autoComplete="username"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="name@example.com or username"
                 className={`${styles.input} ${styles.inputWithIcon}`}
                 disabled={isLoading}
+                aria-describedby="identifier-hint"
               />
             </div>
+            <span id="identifier-hint" className={styles.fieldHint}>
+              Use the email address or the username tied to your MINDSPACE identity.
+            </span>
           </div>
 
           <div className={styles.inputGroup}>
@@ -113,7 +119,7 @@ export const LoginView: React.FC = () => {
               <label htmlFor="password" className={styles.label}>
                 Password
               </label>
-              <Link href="/forgot-password" className={styles.footerLink} style={{ fontSize: 11 }}>
+              <Link href="/forgot-password" className={styles.inlineLink}>
                 Forgot password?
               </Link>
             </div>
@@ -128,7 +134,7 @@ export const LoginView: React.FC = () => {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="Enter your password"
                 className={`${styles.input} ${styles.inputWithIcon} ${styles.passwordInput}`}
                 disabled={isLoading}
               />
@@ -157,7 +163,7 @@ export const LoginView: React.FC = () => {
 
         <div className={styles.divider}>
           <span className={styles.dividerLine} />
-          <span>or</span>
+          <span>or continue with</span>
           <span className={styles.dividerLine} />
         </div>
 
@@ -167,12 +173,12 @@ export const LoginView: React.FC = () => {
           disabled={isLoading}
           className={styles.oauthBtn}
         >
-          <Sparkles size={16} style={{ color: 'var(--accent-cyan)' }} aria-hidden="true" />
+          <GoogleMark />
           <span>Continue with Google</span>
         </button>
 
         <div className={styles.footerLinks}>
-          <p>
+          <p className={styles.footerText}>
             New to MINDSPACE?{' '}
             <Link href="/signup" className={styles.footerLink}>
               Create an account
@@ -181,11 +187,11 @@ export const LoginView: React.FC = () => {
         </div>
 
         <div className={styles.guestPanel}>
-          <span className={styles.guestTitle}>Prefer to explore first?</span>
-          <span className={styles.guestNote}>
-            You can use MINDSPACE without an account. Your sessions stay on this
+          <div className={styles.guestTitle}>Prefer to explore first?</div>
+          <p className={styles.guestNote}>
+            You can use MINDSPACE without an account — your sessions stay on this
             device until you sign in.
-          </span>
+          </p>
           <Link href="/" className={styles.guestBtn}>
             Continue as Guest
           </Link>

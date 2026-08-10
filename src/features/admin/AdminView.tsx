@@ -27,6 +27,7 @@ import {
   AlertTriangle,
   UserCheck,
   UserX,
+  Medal,
 } from 'lucide-react';
 import {
   AdminOverviewStats,
@@ -411,36 +412,54 @@ export const AdminView: React.FC<AdminViewProps> = ({
         {/* TAB 1: OVERVIEW */}
         {activeTab === 'overview' && (
           <>
-            <GlassCard>
+            <GlassCard className={styles.heroCard}>
               <div className={styles.heroHeader}>
-                <div className={styles.heroTitle}>
-                  <Shield size={24} style={{ color: 'var(--accent-cyan)' }} />
+               <div className={styles.heroTitle}>
+                  <Shield size={22} style={{ color: 'var(--accent-cyan)' }} />
                   <span>Administrator Session Verified</span>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className={styles.heroBadges}>
                   <Badge variant="emerald">
                     <CheckCircle2 size={12} style={{ marginRight: '4px' }} />
                     @{stats.adminIdentity.username}
                   </Badge>
                   <Badge variant="amber">Admin Core Verified</Badge>
                 </div>
-              </div>
+               </div>
 
-              <p style={{ marginTop: 'var(--space-3)', fontSize: 'var(--font-size-sm)', color: 'var(--text-muted)' }}>
+               <p className={styles.heroSubtext}>
                 Connected to Supabase PostgreSQL database. Authorization derived from database role check (<code>public.is_admin()</code>).
               </p>
             </GlassCard>
 
             {/* Telemetry Stats Grid */}
             <div className={styles.statGrid}>
+               <div className={styles.statCard}>
+                 <div className={styles.statHeader}>
+                   <span>Total Users</span>
+                   <Users size={16} style={{ color: 'var(--accent-cyan)' }} />
+                 </div>
+                 <div className={styles.statValue}>{stats.totalUsersCount}</div>
+                 <span className={styles.statSubtext}>All accounts</span>
+               </div>
+
               <div className={styles.statCard}>
                 <div className={styles.statHeader}>
-                  <span>Registered Users</span>
-                  <Users size={16} style={{ color: 'var(--accent-cyan)' }} />
+                  <span>Active Users</span>
+                  <UserCheck size={16} style={{ color: 'var(--accent-emerald)' }} />
                 </div>
-                <div className={styles.statValue}>{stats.totalUsersCount}</div>
-                <span className={styles.statSubtext}>Active platform user accounts</span>
+                <div className={styles.statValue}>{stats.activeUsersCount}</div>
+                <span className={styles.statSubtext}>Accounts in active status</span>
+              </div>
+
+              <div className={styles.statCard}>
+                <div className={styles.statHeader}>
+                  <span>Suspended Users</span>
+                  <UserX size={16} style={{ color: 'var(--accent-rose)' }} />
+                </div>
+                <div className={styles.statValue}>{stats.suspendedUsersCount}</div>
+                <span className={styles.statSubtext}>Accounts with suspended status</span>
               </div>
 
               <div className={styles.statCard}>
@@ -459,6 +478,15 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 </div>
                 <div className={styles.statValue}>{stats.pendingBadgeRequestsCount}</div>
                 <span className={styles.statSubtext}>Badge applications review</span>
+              </div>
+
+              <div className={styles.statCard}>
+                <div className={styles.statHeader}>
+                  <span>Badges Awarded</span>
+                  <Medal size={16} style={{ color: 'var(--accent-amber)' }} />
+                </div>
+                <div className={styles.statValue}>{stats.awardedBadgesCount}</div>
+                <span className={styles.statSubtext}>Badges issued to users</span>
               </div>
 
               <div className={styles.statCard}>
@@ -485,7 +513,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   </div>
                   <div>
                     <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>PostgreSQL Database</div>
-                    <div style={{ color: 'var(--accent-emerald)', fontSize: '11px' }}>● Connected & RLS Active</div>
+                    <div style={{ color: 'var(--accent-emerald)', fontSize: '11px' }}>● Live — stats loaded via RPC + RLS</div>
                   </div>
                 </div>
 
@@ -495,7 +523,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   </div>
                   <div>
                     <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Supabase SSR Auth</div>
-                    <div style={{ color: 'var(--accent-emerald)', fontSize: '11px' }}>● Operational</div>
+                    <div style={{ color: 'var(--accent-emerald)', fontSize: '11px' }}>● Verified admin session</div>
                   </div>
                 </div>
 
@@ -505,7 +533,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   </div>
                   <div>
                     <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Gemini AI Proxy</div>
-                    <div style={{ color: 'var(--accent-emerald)', fontSize: '11px' }}>● Server Guarded (30s timeout)</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '11px' }}>Server route · 30s timeout guard</div>
                   </div>
                 </div>
 
@@ -515,7 +543,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   </div>
                   <div>
                     <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Experience Registry</div>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '11px' }}>{EXPERIENCE_REGISTRY.length} Modules Active</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '11px' }}>{EXPERIENCE_REGISTRY.length} Modules Registered</div>
                   </div>
                 </div>
               </div>
@@ -545,14 +573,18 @@ export const AdminView: React.FC<AdminViewProps> = ({
             <div className={styles.filterRow}>
               <div style={{ position: 'relative', flex: 1, minWidth: '200px' }}>
                 <Search size={14} style={{ position: 'absolute', left: '12px', top: '10px', color: 'var(--text-muted)' }} />
-                <input
-                  type="text"
-                  placeholder="Search by username or display name..."
-                  value={userSearch}
-                  onChange={(e) => setUserSearch(e.target.value)}
-                  className={styles.searchInput}
-                  style={{ paddingLeft: '32px' }}
-                />
+                 <label htmlFor="user-search" className={styles.visuallyHiddenLabel}>
+                   Search users
+                 </label>
+                 <input
+                   id="user-search"
+                   type="text"
+                   placeholder="Search by username or display name..."
+                   value={userSearch}
+                   onChange={(e) => setUserSearch(e.target.value)}
+                   className={styles.searchInput}
+                   style={{ paddingLeft: '32px' }}
+                 />
               </div>
 
               <select
@@ -1071,6 +1103,9 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 <div key={log.id} className={styles.auditItem}>
                   <div>
                     <span className={styles.auditAction}>{log.action}</span>
+                    <span style={{ marginLeft: '8px', color: 'var(--text-muted)' }}>
+                      by @{log.adminUsername || 'admin'}
+                    </span>
                     {log.targetType && (
                       <span style={{ marginLeft: '8px', color: 'var(--text-muted)' }}>
                         target: {log.targetType} ({log.targetId?.slice(0, 8)})

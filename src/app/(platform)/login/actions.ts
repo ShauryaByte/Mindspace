@@ -44,6 +44,35 @@ export async function loginWithIdentifier(
     }
   }
 
+   // Temporary diagnostic: Check Supabase connectivity
+   try {
+     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+     if (url && anonKey) {
+       const response = await fetch(`${url}/auth/v1/settings`, {
+         headers: { apikey: anonKey },
+         method: 'GET',
+       });
+       console.error('[MINDSPACE SUPABASE CONNECTIVITY]', {
+         reachable: true,
+         status: response.status,
+       });
+     } else {
+       console.error('[MINDSPACE SUPABASE CONNECTIVITY]', {
+         reachable: false,
+         errorName: 'MISSING_CONFIG',
+         errorMessage: 'Missing Supabase URL or anon key',
+       });
+     }
+   } catch (connErr) {
+     const err = connErr as any;
+     console.error('[MINDSPACE SUPABASE CONNECTIVITY]', {
+       reachable: false,
+       errorName: err.name ?? null,
+       errorMessage: err.message ?? null,
+     });
+   }
+
    const supabase = await createClient();
    const { error } = await supabase.auth.signInWithPassword({
      email,

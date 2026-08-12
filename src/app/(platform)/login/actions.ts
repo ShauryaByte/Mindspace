@@ -44,15 +44,27 @@ export async function loginWithIdentifier(
     }
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password: passwordValue,
-  });
+   const supabase = await createClient();
+   const { error } = await supabase.auth.signInWithPassword({
+     email,
+     password: passwordValue,
+   });
 
-  if (!error) {
-    return { ok: true };
-  }
+   if (error) {
+     const err = error as any;
+     console.error('[MINDSPACE LOGIN DIAGNOSTIC]', {
+       name: err.name ?? null,
+       message: err.message ?? null,
+       status: err.status ?? null,
+       code: err.code ?? null,
+       causeName: err.cause?.name ?? null,
+       causeMessage: err.cause?.message ?? null,
+     });
+   }
+
+   if (!error) {
+     return { ok: true };
+   }
 
   if (isEmail) {
     return { ok: false, message: translateAuthError(error.message, GENERIC_INVALID) };
